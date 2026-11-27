@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>阳奈 · 个人主页</title>
+  <meta name="description" content="阳奈的个人主页 - 全平台同名，来自上海，几乎全天在线">
+  <style>
+    :root {
+      --mint: #7ec9b0;
+      --mint-deep: #4a9d84;
+      --mint-soft: #e3f4ec;
+      --pink: #f4a9bd;
+      --pink-soft: #fde8ee;
+      --cream: #fbfdf9;
+      --ink: #35594e;
+      --ink-soft: #7ba294;
+      --card: #ffffff;
+      --shadow: 0 12px 40px rgba(90, 160, 135, 0.14);
+      --shadow-hover: 0 20px 56px rgba(90, 160, 135, 0.24);
+      --radius: 22px;
+      --max-width: 1120px;
+      --nav-h: 60px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, #eaf7f0 0%, #f3faf5 40%, #fdf4f6 100%);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+    .hand { font-family: "STKaiti", "KaiTi", "楷体", "Kaiti SC", cursive, serif; }
+    a { text-decoration: none; color: inherit; }
+    img { max-width: 100%; display: block; }
+
+    .container { max-width: var(--max-width); margin: 0 auto; padding: 0 24px; }
+    .section { padding: 96px 0; position: relative; }
+    .section-title { font-size: 2.4rem; font-weight: 700; text-align: center; margin-bottom: 10px; color: var(--mint-deep); letter-spacing: 1px; }
+    .section-subtitle { text-align: center; color: var(--ink-soft); margin-bottom: 52px; font-size: 1rem; }
+    .dot-title::before, .dot-title::after { content: "✦"; color: var(--pink); font-size: 1.2rem; margin: 0 14px; vertical-align: middle; }
+
+    /* ============ Navbar ============ */
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(126, 201, 176, 0.25);
+      transition: box-shadow 0.3s;
+    }
+    .navbar.scrolled { box-shadow: 0 6px 24px rgba(90, 160, 135, 0.12); }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: var(--nav-h); }
+    .logo { font-size: 1.3rem; font-weight: 800; color: var(--mint-deep); display: inline-flex; align-items: center; gap: 8px; letter-spacing: -0.02em; }
+    .logo-mark { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, var(--mint), var(--pink)); display: grid; place-items: center; color: #fff; font-size: 0.85rem; }
+    .nav-links { display: flex; gap: 34px; align-items: center; }
+    .nav-links a { font-size: 0.95rem; color: var(--ink-soft); font-weight: 600; transition: color 0.2s; position: relative; padding: 6px 0; }
+    .nav-links a:hover, .nav-links a.active { color: var(--mint-deep); }
+    .nav-links a.active::after { content: ""; position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%); width: 18px; height: 3px; border-radius: 3px; background: var(--pink); }
+    .menu-toggle { display: none; background: none; border: none; cursor: pointer; padding: 8px; }
+    .menu-toggle span { display: block; width: 22px; height: 2px; background: var(--mint-deep); margin: 5px 0; border-radius: 2px; }
+
+    /* ============ Hero ============ */
+    .hero {
+      position: relative; min-height: 100vh; display: flex; align-items: center;
+      padding: calc(var(--nav-h) + 40px) 24px 60px; overflow: hidden;
+    }
+    .hero-bg-dots {
+      position: absolute; top: 0; right: 0; width: 55%; height: 100%;
+      background-image: radial-gradient(rgba(126, 201, 176, 0.28) 6px, transparent 6.5px);
+      background-size: 26px 26px; opacity: 0.8;
+      -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 72%);
+      mask-image: radial-gradient(ellipse at center, black 30%, transparent 72%);
+    }
+    .hero-blob { position: absolute; border-radius: 50%; filter: blur(2px); opacity: 0.5; }
+    .blob-a { width: 180px; height: 180px; background: var(--pink-soft); top: 14%; left: 6%; }
+    .blob-b { width: 120px; height: 120px; background: #d9f0e4; bottom: 12%; left: 22%; }
+    .hero-inner { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 0.95fr; gap: 40px; align-items: center; width: 100%; max-width: var(--max-width); margin: 0 auto; }
+    .hero-text { padding-left: 16px; }
+    .hero-hello { font-size: 1.2rem; color: var(--ink-soft); margin-bottom: 4px; }
+    .hero h1 { font-size: clamp(3rem, 7vw, 5.2rem); line-height: 1.1; color: var(--mint-deep); font-weight: 700; margin-bottom: 6px; letter-spacing: 2px; }
+    .hero h1 .spark { color: var(--pink); font-size: 0.6em; vertical-align: super; }
+    .hero-role { font-size: 1.25rem; color: var(--ink); margin-bottom: 20px; }
+    .hero-role .hl { color: var(--pink); font-weight: 700; }
+    .hero-desc { max-width: 460px; color: var(--ink-soft); font-size: 1.02rem; margin-bottom: 30px; }
+    .hero-buttons { display: flex; gap: 14px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 28px; border-radius: 14px; font-size: 0.95rem; font-weight: 700; transition: all 0.25s; cursor: pointer; border: 2px solid transparent; }
+    .btn-primary { background: var(--mint); color: #fff; box-shadow: 0 8px 22px rgba(126, 201, 176, 0.4); }
+    .btn-primary:hover { background: var(--mint-deep); transform: translateY(-3px); box-shadow: 0 14px 30px rgba(126, 201, 176, 0.5); }
+    .btn-pink { background: var(--pink); color: #fff; box-shadow: 0 8px 22px rgba(244, 169, 189, 0.4); }
+    .btn-pink:hover { background: #e88fa7; transform: translateY(-3px); box-shadow: 0 14px 30px rgba(244, 169, 189, 0.5); }
+    .hero-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    .chip { padding: 6px 14px; border-radius: 100px; font-size: 0.82rem; background: #fff; color: var(--ink-soft); border: 1px solid rgba(126, 201, 176, 0.3); }
+    .hero-art { position: relative; display: flex; justify-content: center; align-items: center; }
+    .art-frame {
+      position: relative; width: 100%; max-width: 430px; aspect-ratio: 1 / 1; border-radius: 50%;
+      overflow: hidden; background: #fff;
+      box-shadow: 0 24px 64px rgba(90, 160, 135, 0.25);
+      border: 8px solid #fff;
+    }
+    .art-frame::before {
+      content: ""; position: absolute; inset: -6px; border-radius: 50%; z-index: -1;
+      background: linear-gradient(135deg, var(--mint), var(--pink));
+    }
+    .art-frame img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+    .art-frame::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 4px var(--mint-soft); pointer-events: none; }
+    .art-star { position: absolute; color: var(--pink); font-size: 2rem; animation: twinkle 3s ease-in-out infinite; }
+    .star-1 { top: 4%; left: -2%; }
+    .star-2 { bottom: 10%; right: -3%; font-size: 1.5rem; animation-delay: -1.2s; }
+    .star-3 { top: 40%; right: -6%; font-size: 1.1rem; color: var(--mint); animation-delay: -0.6s; }
+    @keyframes twinkle { 0%, 100% { transform: scale(1) rotate(0); opacity: 0.9; } 50% { transform: scale(1.25) rotate(15deg); opacity: 1; } }
+    .scroll-hint { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 5px; color: var(--ink-soft); font-size: 0.7rem; letter-spacing: 2px; }
+    .scroll-hint .mouse { width: 22px; height: 34px; border: 2px solid var(--mint); border-radius: 14px; position: relative; }
+    .scroll-hint .mouse::after { content: ""; position: absolute; top: 6px; left: 50%; transform: translateX(-50%); width: 3px; height: 7px; border-radius: 3px; background: var(--pink); animation: scrolldot 1.8s infinite; }
+    @keyframes scrolldot { 0% { opacity: 1; top: 6px; } 100% { opacity: 0; top: 18px; } }
+
+    /* ============ About ============ */
+    .about-section { background: #fdeef2; }
+    .about-heading { font-size: 2rem; font-weight: 800; text-align: center; color: #4a4a4a; letter-spacing: 4px; margin-bottom: 40px; }
+    .about-grid { display: grid; grid-template-columns: 0.82fr 1.5fr; gap: 24px; align-items: stretch; }
+    .about-panel { background: #fff; border-radius: 18px; padding: 32px 34px; box-shadow: 0 10px 34px rgba(180, 120, 140, 0.1); }
+    .profile-panel { text-align: center; }
+    .profile-avatar { width: 128px; height: 128px; border-radius: 50%; margin: 4px auto 30px; overflow: hidden; border: 3px solid #f3c9d6; box-shadow: 0 6px 20px rgba(180,120,140,0.18); }
+    .profile-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+    .panel-subtitle { display: inline-block; font-size: 1.05rem; font-weight: 700; color: #4a4a4a; letter-spacing: 1px; border-bottom: 3px solid #f0b9c9; padding-bottom: 6px; margin-bottom: 22px; }
+    .info-rows { text-align: left; padding-left: 8px; }
+    .info-row { display: flex; align-items: baseline; gap: 12px; margin-bottom: 18px; font-size: 1rem; line-height: 1.5; }
+    .info-row .key { color: #6b6b6b; font-weight: 700; white-space: nowrap; }
+    .info-row .val { color: #555; }
+    .intro-text { color: #666; font-size: 1rem; line-height: 2.15; text-align: justify; }
+    .intro-text strong { color: #d97b98; }
+
+    /* ============ Social ============ */
+    .social-section { background: linear-gradient(180deg, rgba(253, 232, 238, 0.35), rgba(255,255,255,0.4)); }
+    .social-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+    .social-card {
+      background: var(--card); border-radius: var(--radius); padding: 26px 22px; text-align: center;
+      box-shadow: var(--shadow); transition: transform 0.3s, box-shadow 0.3s; border: 2px solid #fff;
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+    }
+    .social-card:hover { transform: translateY(-8px) rotate(-1deg); box-shadow: var(--shadow-hover); }
+    .s-avatar { width: 66px; height: 66px; border-radius: 20px; display: grid; place-items: center; font-size: 2rem; color: #fff; box-shadow: 0 8px 20px rgba(0,0,0,0.14); transition: transform 0.3s; }
+    .social-card:hover .s-avatar { transform: scale(1.08) rotate(6deg); }
+    .social-card h3 { font-size: 1.05rem; color: var(--ink); }
+    .social-card .account { font-size: 0.82rem; color: var(--ink-soft); word-break: break-all; }
+    .social-card .go { margin-top: 4px; font-size: 0.8rem; color: var(--pink); font-weight: 700; }
+
+    /* ============ Footer ============ */
+    .footer { background: var(--mint-deep); color: rgba(255,255,255,0.85); padding: 44px 0 24px; text-align: center; }
+    .footer-logo { font-size: 1.4rem; font-weight: 800; color: #fff; margin-bottom: 6px; }
+    .footer p { font-size: 0.88rem; opacity: 0.8; margin-bottom: 18px; }
+    .footer-links { display: flex; justify-content: center; gap: 26px; margin-bottom: 22px; }
+    .footer-links a { font-size: 0.85rem; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--pink); }
+    .footer-bottom { border-top: 1px solid rgba(255,255,255,0.15); padding-top: 18px; font-size: 0.78rem; opacity: 0.7; }
+
+    .back-top { position: fixed; bottom: 28px; right: 28px; width: 46px; height: 46px; border-radius: 50%; background: var(--pink); color: #fff; border: none; cursor: pointer; font-size: 1.2rem; box-shadow: 0 8px 24px rgba(244,169,189,0.45); opacity: 0; pointer-events: none; transition: all 0.3s; z-index: 900; }
+    .back-top.show { opacity: 1; pointer-events: auto; }
+    .back-top:hover { transform: translateY(-4px); }
+
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ============ Motion Effects ============ */
+    /* scroll progress bar */
+    .scroll-progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; z-index: 1500;
+      background: linear-gradient(90deg, var(--mint), var(--pink)); box-shadow: 0 0 10px rgba(244,169,189,0.6); transition: width 0.1s linear; }
+    /* hero entrance */
+    .hero-hello, .hero h1, .hero-role, .hero-desc, .hero-buttons, .hero-chips { opacity: 0; animation: heroIn 0.9s cubic-bezier(0.22,1,0.36,1) forwards; }
+    .hero-hello { animation-delay: 0.15s; }
+    .hero h1 { animation-delay: 0.28s; }
+    .hero-role { animation-delay: 0.42s; }
+    .hero-desc { animation-delay: 0.56s; }
+    .hero-buttons { animation-delay: 0.7s; }
+    .hero-chips { animation-delay: 0.84s; }
+    @keyframes heroIn { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: translateY(0); } }
+    .hero-art { opacity: 0; animation: artIn 1.1s cubic-bezier(0.22,1,0.36,1) 0.3s forwards; }
+    @keyframes artIn { from { opacity: 0; transform: scale(0.86) rotate(-6deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+    /* floating elements */
+    .art-frame { animation: floatY 6s ease-in-out infinite; }
+    @keyframes floatY { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+    .blob-a { animation: driftA 14s ease-in-out infinite; }
+    .blob-b { animation: driftB 18s ease-in-out infinite; }
+    @keyframes driftA { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(28px, 22px); } }
+    @keyframes driftB { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-24px, -18px); } }
+    .hero h1 .spark { display: inline-block; animation: sparkle 2.6s ease-in-out infinite; }
+    @keyframes sparkle { 0%, 100% { transform: rotate(0) scale(1); } 50% { transform: rotate(20deg) scale(1.2); } }
+    .logo-mark { transition: transform 0.5s cubic-bezier(0.22,1,0.36,1); }
+    .logo:hover .logo-mark { transform: rotate(20deg) scale(1.12); }
+    /* title star twinkle */
+    .dot-title::before, .dot-title::after { display: inline-block; }
+    .dot-title::before { animation: starPulse 3s ease-in-out infinite; }
+    .dot-title::after { animation: starPulse 3s ease-in-out 1.5s infinite; }
+    @keyframes starPulse { 0%, 100% { opacity: 1; transform: scale(1) rotate(0); } 50% { opacity: 0.5; transform: scale(0.75) rotate(18deg); } }
+    /* staggered card reveal */
+    .about-grid .reveal:nth-child(1) { transition-delay: 0.05s; }
+    .about-grid .reveal:nth-child(2) { transition-delay: 0.18s; }
+    .social-grid .reveal:nth-child(1) { transition-delay: 0.03s; }
+    .social-grid .reveal:nth-child(2) { transition-delay: 0.08s; }
+    .social-grid .reveal:nth-child(3) { transition-delay: 0.13s; }
+    .social-grid .reveal:nth-child(4) { transition-delay: 0.18s; }
+    .social-grid .reveal:nth-child(5) { transition-delay: 0.23s; }
+    .social-grid .reveal:nth-child(6) { transition-delay: 0.28s; }
+    .social-grid .reveal:nth-child(7) { transition-delay: 0.33s; }
+    /* profile avatar gentle bob */
+    .profile-avatar { animation: floatY 7s ease-in-out 0.5s infinite; }
+    /* respect reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+      .hero-hello, .hero h1, .hero-role, .hero-desc, .hero-buttons, .hero-chips, .hero-art { opacity: 1; }
+      .reveal { opacity: 1; transform: none; }
+    }
+
+    /* ============ Music Player ============ */
+    .music-fab {
+      position: fixed; right: 26px; bottom: 90px; z-index: 950; width: 54px; height: 54px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--mint), var(--pink)); color: #fff; border: none; cursor: pointer;
+      box-shadow: 0 10px 28px rgba(126,201,176,0.5); font-size: 1.4rem; display: grid; place-items: center;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .music-fab:hover { transform: scale(1.1); box-shadow: 0 14px 34px rgba(126,201,176,0.65); }
+    .music-fab.spinning svg { animation: spin 5s linear infinite; }
+    .music-fab svg { width: 26px; height: 26px; }
+    .music-panel {
+      position: fixed; right: 26px; bottom: 90px; z-index: 960; width: 320px;
+      background: rgba(255,255,255,0.96); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border-radius: 22px; box-shadow: 0 20px 60px rgba(60,110,90,0.28); border: 1px solid rgba(126,201,176,0.3);
+      padding: 20px; transform: translateY(16px) scale(0.94); opacity: 0; pointer-events: none;
+      transition: transform 0.35s cubic-bezier(0.22,1,0.36,1), opacity 0.3s;
+    }
+    .music-panel.open { transform: translateY(0) scale(1); opacity: 1; pointer-events: auto; }
+    .mp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .mp-title { font-size: 0.9rem; font-weight: 700; color: var(--mint-deep); }
+    .mp-title span { color: var(--pink); }
+    .mp-close { width: 26px; height: 26px; border: none; background: var(--mint-soft); color: var(--mint-deep); border-radius: 50%; cursor: pointer; font-size: 1rem; line-height: 1; }
+    .mp-cover { width: 120px; height: 120px; border-radius: 50%; margin: 4px auto 16px; overflow: hidden; box-shadow: 0 8px 24px rgba(60,110,90,0.25); border: 4px solid #fff; background: var(--mint-soft); }
+    .mp-cover img { width: 100%; height: 100%; object-fit: cover; }
+    .mp-cover.spinning { animation: spin 12s linear infinite; }
+    .mp-info { text-align: center; margin-bottom: 12px; }
+    .mp-song { font-size: 1rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mp-artist { font-size: 0.8rem; color: var(--ink-soft); }
+    .mp-progress { display: flex; align-items: center; gap: 8px; font-size: 0.68rem; color: var(--ink-soft); margin-bottom: 12px; }
+    .mp-bar { flex: 1; height: 5px; border-radius: 5px; background: var(--mint-soft); cursor: pointer; position: relative; overflow: hidden; }
+    .mp-bar-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--mint), var(--pink)); border-radius: 5px; }
+    .mp-controls { display: flex; align-items: center; justify-content: center; gap: 18px; margin-bottom: 14px; }
+    .mp-btn { border: none; background: none; color: var(--mint-deep); font-size: 1.1rem; cursor: pointer; padding: 6px; transition: transform 0.2s, color 0.2s; }
+    .mp-btn:hover { transform: scale(1.2); color: var(--pink); }
+    .mp-btn.play { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--mint), var(--pink)); color: #fff; font-size: 1.2rem; display: grid; place-items: center; box-shadow: 0 6px 18px rgba(126,201,176,0.4); }
+    .mp-volume { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--mint-deep); }
+    .mp-volume input { flex: 1; accent-color: var(--pink); }
+    .mp-list { margin-top: 14px; max-height: 180px; overflow-y: auto; border-top: 1px solid var(--mint-soft); padding-top: 10px; }
+    .mp-list-item { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 9px; cursor: pointer; font-size: 0.82rem; color: var(--ink-soft); transition: background 0.2s; }
+    .mp-list-item:hover { background: var(--mint-soft); }
+    .mp-list-item.active { background: var(--pink-soft); color: var(--ink); font-weight: 700; }
+    .mp-list-item .idx { width: 18px; color: var(--pink); font-size: 0.75rem; }
+    .mp-list-item .nm { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mp-status { font-size: 0.72rem; color: var(--ink-soft); text-align: center; margin-top: 8px; min-height: 16px; }
+
+    /* ============ QR Modal ============ */
+    .social-card.qr-trigger { cursor: pointer; }
+    .qr-modal {
+      position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center;
+      background: rgba(30, 60, 50, 0.45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      opacity: 0; pointer-events: none; transition: opacity 0.3s; padding: 20px;
+    }
+    .qr-modal.open { opacity: 1; pointer-events: auto; }
+    .qr-box {
+      position: relative; background: #fff; border-radius: 26px; padding: 36px 40px 30px; text-align: center;
+      box-shadow: 0 24px 70px rgba(30, 60, 50, 0.3); transform: translateY(20px) scale(0.95);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); max-width: 340px; width: 100%;
+    }
+    .qr-modal.open .qr-box { transform: translateY(0) scale(1); }
+    .qr-close { position: absolute; top: 14px; right: 16px; width: 32px; height: 32px; border: none; background: var(--mint-soft); color: var(--mint-deep); border-radius: 50%; font-size: 1.1rem; cursor: pointer; line-height: 1; transition: background 0.2s; }
+    .qr-close:hover { background: var(--pink-soft); }
+    .qr-icon { width: 52px; height: 52px; border-radius: 15px; background: linear-gradient(135deg,#07c160,#34d399); display: grid; place-items: center; font-size: 1.6rem; margin: 0 auto 12px; box-shadow: 0 8px 20px rgba(7,193,96,0.25); }
+    .qr-title { font-size: 1.2rem; color: var(--ink); font-weight: 700; margin-bottom: 4px; }
+    .qr-sub { font-size: 0.85rem; color: var(--ink-soft); margin-bottom: 20px; }
+    .qr-img { width: 100%; max-width: 240px; max-height: 62vh; height: auto; margin: 0 auto; border-radius: 12px; object-fit: contain; image-rendering: auto; }
+    .qr-tip { font-size: 0.8rem; color: var(--ink-soft); margin-top: 18px; }
+    .qr-tip strong { color: var(--mint-deep); }
+    .qr-extra { display: inline-block; margin-top: 16px; padding: 9px 22px; border-radius: 12px; background: var(--mint); color: #fff; font-size: 0.85rem; font-weight: 700; transition: background 0.2s; }
+    .qr-extra:hover { background: var(--mint-deep); }
+
+    /* ============ Accounts Modal ============ */
+    .social-card.sub-trigger { cursor: pointer; }
+    .accounts-modal {
+      position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center;
+      background: rgba(30, 60, 50, 0.45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      opacity: 0; pointer-events: none; transition: opacity 0.3s; padding: 20px;
+    }
+    .accounts-modal.open { opacity: 1; pointer-events: auto; }
+    .accounts-box {
+      position: relative; background: #fff; border-radius: 26px; padding: 32px 30px 26px; text-align: center;
+      box-shadow: 0 24px 70px rgba(30, 60, 50, 0.3); transform: translateY(20px) scale(0.95);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); max-width: 420px; width: 100%;
+      max-height: 86vh; overflow-y: auto;
+    }
+    .accounts-modal.open .accounts-box { transform: translateY(0) scale(1); }
+    .accounts-close { position: absolute; top: 14px; right: 16px; width: 32px; height: 32px; border: none; background: var(--mint-soft); color: var(--mint-deep); border-radius: 50%; font-size: 1.1rem; cursor: pointer; line-height: 1; transition: background 0.2s; }
+    .accounts-close:hover { background: var(--pink-soft); }
+    .accounts-icon { width: 54px; height: 54px; border-radius: 15px; background: linear-gradient(135deg,#161823,#fe2c55); display: grid; place-items: center; font-size: 1.6rem; margin: 0 auto 12px; box-shadow: 0 8px 20px rgba(254,44,85,0.28); }
+    .accounts-title { font-size: 1.25rem; color: var(--ink); font-weight: 700; margin-bottom: 4px; }
+    .accounts-sub { font-size: 0.85rem; color: var(--ink-soft); margin-bottom: 22px; }
+    .account-list { display: flex; flex-direction: column; gap: 12px; text-align: left; }
+    .account-entry {
+      display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 15px;
+      background: var(--mint-soft); transition: transform 0.2s, background 0.2s;
+    }
+    .account-entry:hover { transform: translateX(4px); background: var(--pink-soft); }
+    .account-entry .ae-avatar { width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; font-size: 1.3rem; color: #fff; flex-shrink: 0; }
+    .account-entry .ae-info { flex: 1; min-width: 0; }
+    .account-entry .ae-name { font-size: 0.95rem; font-weight: 700; color: var(--ink); }
+    .account-entry .ae-meta { font-size: 0.78rem; color: var(--ink-soft); }
+    .account-entry .ae-go { font-size: 0.78rem; color: var(--pink); font-weight: 700; white-space: nowrap; }
+    .account-entry.qr-account-trigger { cursor: pointer; }
+
+    /* ============ Responsive ============ */
+    @media (max-width: 900px) {
+      .hero-inner { grid-template-columns: 1fr; text-align: center; gap: 36px; padding: 40px 0 70px; }
+      .hero-text { padding-left: 0; }
+      .hero-buttons, .hero-chips { justify-content: center; }
+      .hero-desc { margin-left: auto; margin-right: auto; }
+      .hero-art { order: -1; }
+      .art-frame { max-width: 320px; }
+      .about-grid { grid-template-columns: 1fr; gap: 36px; }
+      .social-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .section { padding: 70px 0; }
+      .section-title { font-size: 1.9rem; }
+      .menu-toggle { display: block; }
+      .nav-links { display: none; position: absolute; top: var(--nav-h); left: 0; right: 0; flex-direction: column; gap: 0; align-items: stretch; background: #fff; padding: 10px 24px 16px; box-shadow: 0 12px 24px rgba(90,160,135,0.15); }
+      .nav-links.open { display: flex; }
+      .nav-links a { padding: 12px 0; }
+      .nav-links a.active::after { display: none; }
+      .social-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+      .info-list { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 3.4rem; }
+      .art-frame { max-width: 280px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- scroll progress bar -->
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- ============ Navbar ============ -->
+  <nav class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="#home" class="logo"><span class="logo-mark">✿</span> 阳奈</a>
+      <button class="menu-toggle" id="menuToggle" aria-label="菜单">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="nav-links" id="navLinks">
+        <a href="#home">首页</a>
+        <a href="#about">关于我</a>
+        <a href="#social">社交媒体</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ============ Hero ============ -->
+  <section class="hero" id="home">
+    <div class="hero-bg-dots"></div>
+    <div class="hero-blob blob-a"></div>
+    <div class="hero-blob blob-b"></div>
+    <div class="hero-inner">
+      <div class="hero-text">
+        <div class="hero-hello hand">Hi ~ 我是</div>
+        <h1 class="hand">阳奈 <span class="spark">✦</span></h1>
+        <div class="hero-role">一个来自 <span class="hl">上海</span> 的 <span class="hl">男生</span>，喜欢二次元</div>
+        <p class="hero-desc">来自上海，几乎全天在线</p>
+        <div class="hero-buttons">
+          <a href="#about" class="btn btn-primary">💗 关于我</a>
+          <a href="#social" class="btn btn-pink">🌐 找到我</a>
+        </div>
+        <div class="hero-chips">
+          <span class="chip"># 二次元</span>
+        </div>
+      </div>
+      <div class="hero-art">
+        <div class="art-frame">
+          <img src="assets/avatar.jpg" alt="阳奈的头像">
+        </div>
+        <span class="art-star star-1">✦</span>
+        <span class="art-star star-2">✧</span>
+        <span class="art-star star-3">✦</span>
+      </div>
+    </div>
+    <div class="scroll-hint"><div class="mouse"></div><span>SCROLL</span></div>
+  </section>
+
+  <!-- ============ About ============ -->
+  <section class="section about-section" id="about">
+    <div class="container">
+      <h2 class="about-heading">关于我</h2>
+      <div class="about-grid">
+        <div class="about-panel profile-panel reveal">
+          <div class="profile-avatar"><img src="assets/avatar.jpg" alt="阳奈头像"></div>
+          <div class="panel-subtitle">个人信息</div>
+          <div class="info-rows">
+            <div class="info-row"><span class="key">姓名：</span><span class="val">阳奈</span></div>
+            <div class="info-row"><span class="key">性别：</span><span class="val">男生</span></div>
+            <div class="info-row"><span class="key">年龄：</span><span class="val">18</span></div>
+            <div class="info-row"><span class="key">星座：</span><span class="val">双鱼座</span></div>
+            <div class="info-row"><span class="key">出生日期：</span><span class="val">2008年3月14日</span></div>
+            <div class="info-row"><span class="key">所在地：</span><span class="val">上海</span></div>
+            <div class="info-row"><span class="key">在线时间：</span><span class="val">几乎全天在线</span></div>
+          </div>
+        </div>
+        <div class="about-panel reveal">
+          <div class="panel-subtitle">自我介绍</div>
+          <div class="intro-text">
+            你好呀，我是 <strong>阳奈</strong>，一个来自 <strong>上海</strong> 的男生，平时 <strong>几乎全天在线</strong>。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Social ============ -->
+  <section class="section social-section" id="social">
+    <div class="container">
+      <h2 class="section-title dot-title hand">社交媒体</h2>
+      <p class="section-subtitle">在这些地方找到我，全平台同名哦～</p>
+      <div class="social-grid">
+        <a href="https://www.xiaohongshu.com/search_result?keyword=%E9%98%B3%E5%A5%88" target="_blank" rel="noopener" class="social-card reveal">
+          <div class="s-avatar" style="background:linear-gradient(135deg,#ff2442,#fb7185)">📕</div>
+          <h3>小红书</h3><div class="account">@阳奈</div><div class="go">前往看看 ↗</div>
+        </a>
+        <div class="social-card sub-trigger reveal" id="douyinCard" role="button" tabindex="0" aria-label="点击查看抖音多个账号">
+          <div class="s-avatar" style="background:linear-gradient(135deg,#161823,#fe2c55)">🎵</div>
+          <h3>抖音</h3><div class="account">@yangnai</div><div class="go">查看全部账号 ⊞</div>
+        </div>
+        <a href="https://search.bilibili.com/all?keyword=%E9%98%B3%E5%A5%88" target="_blank" rel="noopener" class="social-card reveal">
+          <div class="s-avatar" style="background:linear-gradient(135deg,#fb7299,#ffb3c8)">📺</div>
+          <h3>哔哩哔哩</h3><div class="account">阳奈</div><div class="go">前往看看 ↗</div>
+        </a>
+        <a href="https://www.kuaishou.com/search/video?searchKey=%E9%98%B3%E5%A5%88" target="_blank" rel="noopener" class="social-card reveal">
+          <div class="s-avatar" style="background:linear-gradient(135deg,#ff4906,#ffa940)">🎬</div>
+          <h3>快手</h3><div class="account">阳奈</div><div class="go">前往看看 ↗</div>
+        </a>
+        <div class="social-card qr-trigger reveal" id="qqCard" role="button" tabindex="0" aria-label="点击显示QQ二维码">
+          <div class="s-avatar" style="background:linear-gradient(135deg,#12b7f5,#60a5fa)">🐧</div>
+          <h3>QQ</h3><div class="account">3536255242</div><div class="go">扫码添加 / 进空间 ✿</div>
+        </div>
+        <div class="social-card qr-trigger reveal" id="wechatCard" role="button" tabindex="0" aria-label="点击显示微信二维码">
+          <div class="s-avatar" style="background:linear-gradient(135deg,#07c160,#34d399)">💬</div>
+          <h3>微信</h3><div class="account">anhemao-0427</div><div class="go">点击显示二维码 ✿</div>
+        </div>
+        <a href="https://www.instagram.com/yangnai/" target="_blank" rel="noopener" class="social-card reveal">
+          <div class="s-avatar" style="background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045)">📷</div>
+          <h3>Instagram</h3><div class="account">@yangnai</div><div class="go">前往看看 ↗</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ QR Modal ============ -->
+  <div class="qr-modal" id="qrModal" role="dialog" aria-modal="true" aria-label="微信二维码">
+    <div class="qr-box">
+      <button class="qr-close" id="qrClose" aria-label="关闭">×</button>
+      <div class="qr-icon" id="qrIcon">💬</div>
+      <div class="qr-title" id="qrTitle">微信 · 阳奈</div>
+      <div class="qr-sub" id="qrSub">扫一扫，添加好友</div>
+      <img src="assets/wechat-qr.png" alt="二维码" class="qr-img" id="qrImg">
+      <div class="qr-tip" id="qrTip">微信号：<strong>anhemao-0427</strong></div>
+      <a href="https://user.qzone.qq.com/3536255242" target="_blank" rel="noopener" class="qr-extra" id="qrExtra" style="display:none">进入我的 QQ 空间 ↗</a>
+    </div>
+  </div>
+
+  <!-- ============ Accounts Modal ============ -->
+  <div class="accounts-modal" id="accountsModal" role="dialog" aria-modal="true" aria-label="抖音账号列表">
+    <div class="accounts-box">
+      <button class="accounts-close" id="accountsClose" aria-label="关闭">×</button>
+      <div class="accounts-icon">🎵</div>
+      <div class="accounts-title">我的抖音账号</div>
+      <div class="accounts-sub">每个账号，都是不同模样的我</div>
+      <div class="account-list">
+        <div class="account-entry qr-account-trigger" role="button" tabindex="0" data-qr="assets/douyin-qr-yangnai.png" data-name="@YangNai" data-id="29163932218">
+          <div class="ae-avatar" style="background:linear-gradient(135deg,#7fb69c,#4a9d84)">🎵</div>
+          <div class="ae-info"><div class="ae-name">@YangNai</div><div class="ae-meta">抖音号 · 29163932218</div></div>
+          <div class="ae-go">二维码 ↗</div>
+        </div>
+        <div class="account-entry qr-account-trigger" role="button" tabindex="0" data-qr="assets/douyin-qr-boqi.png" data-name="@博奇" data-id="boqi69">
+          <div class="ae-avatar" style="background:linear-gradient(135deg,#7c3aed,#4f46e5)">✨</div>
+          <div class="ae-info"><div class="ae-name">@博奇</div><div class="ae-meta">抖音号 · boqi69</div></div>
+          <div class="ae-go">二维码 ↗</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Footer ============ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-logo hand">✿ 阳奈</div>
+      <p>对世界大部分人来说，我就是可有可无的人嘛</p>
+      <div class="footer-links"><a href="#home">首页</a><a href="#about">关于我</a><a href="#social">社交媒体</a></div>
+      <div class="footer-bottom">© 2026 阳奈 · Made with ♥</div>
+    </div>
+  </footer>
+
+  <button class="back-top" id="backTop" aria-label="返回顶部">↑</button>
+
+  <!-- ============ Music Player ============ -->
+  <button class="music-fab" id="musicFab" aria-label="打开音乐播放器" title="听点音乐 ♪">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+  </button>
+  <div class="music-panel" id="musicPanel" role="dialog" aria-label="音乐播放器">
+    <div class="mp-head">
+      <div class="mp-title">♪ 正在听 <span>♥</span></div>
+      <button class="mp-close" id="mpClose" aria-label="关闭">×</button>
+    </div>
+    <div class="mp-cover" id="mpCover"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect width='120' height='120' fill='%23e3f4ec'/%3E%3Ctext x='60' y='72' font-size='48' text-anchor='middle'%3E%F0%9F%8E%B5%3C/text%3E%3C/svg%3E" alt="封面"></div>
+    <div class="mp-info"><div class="mp-song" id="mpSong">加载中…</div><div class="mp-artist" id="mpArtist">阳奈的歌单</div></div>
+    <div class="mp-progress"><span id="mpCur">0:00</span><div class="mp-bar" id="mpBar"><div class="mp-bar-fill" id="mpFill"></div></div><span id="mpDur">0:00</span></div>
+    <div class="mp-controls">
+      <button class="mp-btn" id="mpPrev" title="上一首">⏮</button>
+      <button class="mp-btn play" id="mpPlay" title="播放/暂停">▶</button>
+      <button class="mp-btn" id="mpNext" title="下一首">⏭</button>
+    </div>
+    <div class="mp-volume">🔊 <input type="range" id="mpVol" min="0" max="1" step="0.01" value="0.7"></div>
+    <div class="mp-list" id="mpList"></div>
+    <div class="mp-status" id="mpStatus">正在连接音乐服务…</div>
+    <audio id="mpAudio" preload="none"></audio>
+  </div>
+
+  <script>
+    // Navbar scroll state + active link + back to top
+    const navbar = document.getElementById('navbar');
+    const backTop = document.getElementById('backTop');
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('.nav-links a');
+    const scrollProgress = document.getElementById('scrollProgress');
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      navbar.classList.toggle('scrolled', y > 20);
+      backTop.classList.toggle('show', y > 500);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      scrollProgress.style.width = (max > 0 ? (y / max) * 100 : 0) + '%';
+      let current = '';
+      sections.forEach(s => { if (y >= s.offsetTop - 150) current = s.id; });
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current));
+    });
+    backTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+    // Mobile menu
+    const menuToggle = document.getElementById('menuToggle');
+    const navLinksContainer = document.getElementById('navLinks');
+    menuToggle.addEventListener('click', () => navLinksContainer.classList.toggle('open'));
+    navLinksContainer.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinksContainer.classList.remove('open')));
+
+    // Scroll reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Modal helpers
+    const qrModal = document.getElementById('qrModal');
+    const qrClose = document.getElementById('qrClose');
+    const qrIcon = document.getElementById('qrIcon');
+    const qrTitle = document.getElementById('qrTitle');
+    const qrSub = document.getElementById('qrSub');
+    const qrImg = document.getElementById('qrImg');
+    const qrTip = document.getElementById('qrTip');
+    const qrExtra = document.getElementById('qrExtra');
+    const openQR = () => qrModal.classList.add('open');
+    const closeQR = () => qrModal.classList.remove('open');
+    qrClose.addEventListener('click', closeQR);
+    qrModal.addEventListener('click', e => { if (e.target === qrModal) closeQR(); });
+
+    // WeChat QR
+    const wechatCard = document.getElementById('wechatCard');
+    function showWechatQR() {
+      qrIcon.textContent = '💬';
+      qrIcon.style.background = 'linear-gradient(135deg,#07c160,#34d399)';
+      qrIcon.style.boxShadow = '0 8px 20px rgba(7,193,96,0.25)';
+      qrTitle.textContent = '微信 · 阳奈';
+      qrSub.textContent = '扫一扫，添加好友';
+      qrImg.src = 'assets/wechat-qr.png';
+      qrTip.innerHTML = '微信号：<strong>anhemao-0427</strong>';
+      qrExtra.style.display = 'none';
+      openQR();
+    }
+    wechatCard.addEventListener('click', showWechatQR);
+    wechatCard.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showWechatQR(); } });
+
+    // QQ QR + Qzone link
+    const qqCard = document.getElementById('qqCard');
+    function showQQQR() {
+      qrIcon.textContent = '🐧';
+      qrIcon.style.background = 'linear-gradient(135deg,#12b7f5,#60a5fa)';
+      qrIcon.style.boxShadow = '0 8px 20px rgba(18,183,245,0.28)';
+      qrTitle.textContent = 'QQ · 阳奈';
+      qrSub.textContent = '扫一扫，添加好友';
+      qrImg.src = 'assets/qq-qr.png';
+      qrTip.innerHTML = 'QQ号：<strong>3536255242</strong>';
+      qrExtra.style.display = 'inline-block';
+      openQR();
+    }
+    qqCard.addEventListener('click', showQQQR);
+    qqCard.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showQQQR(); } });
+
+    // Douyin accounts modal -> QR
+    const douyinCard = document.getElementById('douyinCard');
+    const accountsModal = document.getElementById('accountsModal');
+    const accountsClose = document.getElementById('accountsClose');
+    const openAccounts = () => accountsModal.classList.add('open');
+    const closeAccounts = () => accountsModal.classList.remove('open');
+    douyinCard.addEventListener('click', openAccounts);
+    douyinCard.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAccounts(); } });
+    accountsClose.addEventListener('click', closeAccounts);
+    accountsModal.addEventListener('click', e => { if (e.target === accountsModal) closeAccounts(); });
+
+    document.querySelectorAll('.qr-account-trigger').forEach(entry => {
+      const showQR = () => {
+        qrIcon.textContent = '🎵';
+        qrIcon.style.background = 'linear-gradient(135deg,#161823,#fe2c55)';
+        qrIcon.style.boxShadow = '0 8px 20px rgba(254,44,85,0.28)';
+        qrTitle.textContent = '抖音 · ' + entry.dataset.name;
+        qrSub.textContent = '扫一扫，关注我';
+        qrImg.src = entry.dataset.qr;
+        qrTip.innerHTML = '抖音号：<strong>' + entry.dataset.id + '</strong>';
+        qrExtra.style.display = 'none';
+        closeAccounts();
+        setTimeout(openQR, 180);
+      };
+      entry.addEventListener('click', showQR);
+      entry.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showQR(); } });
+    });
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeQR(); closeAccounts(); document.getElementById('musicPanel').classList.remove('open'); } });
+
+    // ============ Music Player (网易云 · CORS 代理直连) ============
+    // 歌单：醒不來的夢很溫暖（https://163cn.tv/blZ85z87）
+    const PLAYLIST_ID = '8621015892';
+    // 网易云官方接口无 CORS 头，需经代理转发；多个代理依次尝试
+    const PROXIES = [
+      u => 'https://proxy.corsfix.com/?' + u,
+      u => 'https://api.cors.lol/?url=' + u
+    ];
+    const NET_API = 'https://music.163.com/api';
+    const toHttps = u => u ? u.replace(/^http:\/\//i, 'https://') : u;
+    let playlist = [];
+    let currentIndex = 0;
+    let isPlaying = false;
+    const songUrlCache = {};
+
+    // 通过代理请求网易云接口，失败自动切换代理
+    async function apiFetch(path) {
+      const target = NET_API + path;
+      let lastErr;
+      for (const wrap of PROXIES) {
+        try {
+          const ctl = new AbortController();
+          const timer = setTimeout(() => ctl.abort(), 12000);
+          const r = await fetch(wrap(target), { signal: ctl.signal });
+          clearTimeout(timer);
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return await r.json();
+        } catch (e) { lastErr = e; }
+      }
+      throw lastErr || new Error('所有代理均不可用');
+    }
+
+    const mpPanel = document.getElementById('musicPanel');
+    const mpFab = document.getElementById('musicFab');
+    const mpAudio = document.getElementById('mpAudio');
+    const elSong = document.getElementById('mpSong');
+    const elArtist = document.getElementById('mpArtist');
+    const elCover = document.getElementById('mpCover');
+    const elFill = document.getElementById('mpFill');
+    const elCur = document.getElementById('mpCur');
+    const elDur = document.getElementById('mpDur');
+    const elPlay = document.getElementById('mpPlay');
+    const elList = document.getElementById('mpList');
+    const elStatus = document.getElementById('mpStatus');
+
+    // open / close
+    function openPlayer() { mpPanel.classList.add('open'); if (!playlist.length) loadPlaylist(); }
+    mpFab.addEventListener('click', openPlayer);
+    document.getElementById('mpClose').addEventListener('click', () => mpPanel.classList.remove('open'));
+
+    function fmtTime(s) { if (!isFinite(s)) return '0:00'; const m = Math.floor(s/60), ss = Math.floor(s%60); return m + ':' + String(ss).padStart(2,'0'); }
+
+    async function loadPlaylist() {
+      elStatus.textContent = '正在加载歌单…';
+      try {
+        const j = await apiFetch('/playlist/detail?id=' + PLAYLIST_ID);
+        const res = j.result || {};
+        const tracks = res.tracks || [];
+        playlist = tracks.map(t => ({
+          id: t.id,
+          name: t.name,
+          artist: (t.artists || []).map(a => a.name).join(' / '),
+          cover: toHttps((t.album && t.album.picUrl) || '')
+        }));
+        renderList();
+        if (playlist.length) {
+          elArtist.textContent = res.name || '阳奈的歌单';
+          loadTrack(0);
+          elStatus.textContent = '已加载 ' + playlist.length + ' 首 · 点 ▶ 播放';
+        } else {
+          elStatus.textContent = '歌单为空或已失效';
+        }
+      } catch (e) {
+        elStatus.innerHTML = '⚠️ 歌单加载失败<br><span style="font-size:.68rem">' + e.message + '</span>';
+      }
+    }
+
+    function renderList() {
+      elList.innerHTML = '';
+      playlist.forEach((t, i) => {
+        const d = document.createElement('div');
+        d.className = 'mp-list-item' + (i === currentIndex ? ' active' : '');
+        d.innerHTML = '<span class="idx">' + (i+1) + '</span><span class="nm">' + t.name + ' — ' + t.artist + '</span>';
+        d.addEventListener('click', () => { loadTrack(i); play(); });
+        elList.appendChild(d);
+      });
+    }
+
+    async function loadTrack(i) {
+      if (!playlist.length) return;
+      currentIndex = (i + playlist.length) % playlist.length;
+      const t = playlist[currentIndex];
+      elSong.textContent = t.name;
+      elArtist.textContent = t.artist;
+      if (t.cover) elCover.querySelector('img').src = t.cover;
+      renderList();
+      // 已缓存过直链则直接使用
+      if (songUrlCache[t.id]) { mpAudio.src = songUrlCache[t.id]; elStatus.textContent = ''; if (isPlaying) play(); return; }
+      elStatus.textContent = '正在获取播放地址…';
+      try {
+        const j = await apiFetch('/song/enhance/player/url?ids=%5B' + t.id + '%5D&br=320000');
+        const url = j.data && j.data[0] && j.data[0].url;
+        if (url) {
+          const httpsUrl = toHttps(url);
+          songUrlCache[t.id] = httpsUrl;
+          mpAudio.src = httpsUrl;
+          elStatus.textContent = '';
+          if (isPlaying) play();
+        } else {
+          elStatus.textContent = '⚠️ 这首歌暂无版权，自动下一首…';
+          setTimeout(() => loadTrack(currentIndex + 1), 1200);
+        }
+      } catch (e) { elStatus.textContent = '播放地址获取失败：' + e.message; }
+    }
+
+    function play() {
+      if (!mpAudio.src) { loadTrack(currentIndex); return; }
+      mpAudio.play().then(() => { isPlaying = true; elPlay.textContent = '⏸'; elCover.classList.add('spinning'); mpFab.classList.add('spinning'); })
+        .catch(() => { elStatus.textContent = '⚠️ 浏览器阻止自动播放，请再点一次播放'; });
+    }
+    function pause() { mpAudio.pause(); isPlaying = false; elPlay.textContent = '▶'; elCover.classList.remove('spinning'); mpFab.classList.remove('spinning'); }
+    elPlay.addEventListener('click', () => isPlaying ? pause() : play());
+    document.getElementById('mpPrev').addEventListener('click', () => loadTrack(currentIndex - 1));
+    document.getElementById('mpNext').addEventListener('click', () => loadTrack(currentIndex + 1));
+    document.getElementById('mpVol').addEventListener('input', e => mpAudio.volume = parseFloat(e.target.value));
+    mpAudio.volume = 0.7;
+
+    mpAudio.addEventListener('timeupdate', () => { elFill.style.width = (mpAudio.duration ? (mpAudio.currentTime/mpAudio.duration*100) : 0) + '%'; elCur.textContent = fmtTime(mpAudio.currentTime); });
+    mpAudio.addEventListener('loadedmetadata', () => elDur.textContent = fmtTime(mpAudio.duration));
+    mpAudio.addEventListener('ended', () => loadTrack(currentIndex + 1));
+    mpAudio.addEventListener('error', () => { if (mpAudio.src) { elStatus.textContent = '⚠️ 播放失败，自动下一首…'; setTimeout(() => loadTrack(currentIndex + 1), 1000); } });
+    document.getElementById('mpBar').addEventListener('click', e => { if (mpAudio.duration) { const rect = e.currentTarget.getBoundingClientRect(); mpAudio.currentTime = (e.clientX - rect.left)/rect.width * mpAudio.duration; } });
+  </script>
+</body>
+</html>
