@@ -1,11 +1,14 @@
 {
   "name": "misty-hall-f159",
+  "main": "src/index.js",
   "compatibility_date": "2025-06-01",
   "assets": {
     "directory": "./public",
+    "binding": "ASSETS",
     "not_found_handling": "404-page"
   },
-  "observability": {
-    "enabled": true
-  }
+  "r2_buckets": [
+    { "binding": "IMAGES", "bucket_name": "yangnai-images" }
+  ],
+  "observability": { "enabled": true }
 }
