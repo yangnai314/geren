@@ -25,11 +25,11 @@
   } catch (error) { /* 读取失败用默认歌单 */ }
   const songs = (ids.length ? ids : DEFAULT_SONGS.map((s) => s.id)).map((id) => ({
     id,
-    name: (DEFAULT_SONGS.find((s) => s.id === id) || {}).name || '歌曲 ' + id,
-    artist: (DEFAULT_SONGS.find((s) => s.id === id) || {}).artist || '网易云音乐',
-    cover: '',
+    name: id.endsWith('.mp3') ? (id.includes('haruhikage') ? '春日影' : id.replace('.mp3', '')) : ((DEFAULT_SONGS.find((s) => s.id === id) || {}).name || '歌曲 ' + id),
+    artist: id.endsWith('.mp3') ? 'MyGO!!!!!' : ((DEFAULT_SONGS.find((s) => s.id === id) || {}).artist || '网易云音乐'),
+    cover: id.endsWith('.mp3') ? '/images/avatar.webp' : '',
     // 官方外链作为默认/fallback 播放地址
-    url: 'https://music.163.com/song/media/outer/url?id=' + id + '.mp3',
+    url: id.endsWith('.mp3') ? '/music/' + id : 'https://music.163.com/song/media/outer/url?id=' + id + '.mp3',
   }));
 
   // 播放器样式（粉/薄荷玻璃主题，与 theme.css 色板一致）
@@ -122,7 +122,7 @@
     renderList();
     if (autoplay) audio.play().catch(() => {});
 
-    if (!song.fetched) {
+    if (!song.fetched && !song.id.endsWith('.mp3')) {
       song.fetched = true;
       try {
         const data = await (await fetch(
@@ -176,7 +176,7 @@
   audio.onerror = () => {
     const song = songs[index];
     const outer = 'https://music.163.com/song/media/outer/url?id=' + song.id + '.mp3';
-    if (!audio.src.includes('outer/url')) {
+    if (!song.id.endsWith('.mp3') && !audio.src.includes('outer/url')) {
       audio.src = outer;
       audio.play().catch(() => {});
     }
