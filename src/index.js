@@ -1,47 +1,507 @@
-const STATIC=['avatar.webp','avatar.jpg','xiaohongshu-qr.png','douyin-qr-yangnai.png','douyin-qr-boqi.png','bili-qr.png','kuaishou-qr.png','qq-qr.png','wechat-qr.png','instagram-qr.png','threads-qr.png','icons/xiaohongshu.svg','icons/douyin.svg','icons/bilibili.svg','icons/kuaishou.svg','icons/qq.svg','icons/wechat.svg','icons/instagram.svg','icons/threads.svg'];
-const TYPES={'png':'image/png','jpg':'image/jpeg','jpeg':'image/jpeg','webp':'image/webp','gif':'image/gif','svg':'image/svg+xml','avif':'image/avif'};
-const DEFAULT_CONTENT={heroTitle:'阳奈 ✦',heroSubtitle:'一个来自上海的男生，喜欢二次元',heroTagline:'来自上海，几乎全天在线',aboutIntro:'你好呀，我是阳奈，一个来自上海的男生，平时几乎全天在线。',info:{name:'阳奈',gender:'男生',zodiac:'双鱼座',birthDate:'2008年3月14日',location:'上海',online:'几乎全天在线'},socials:[{platform:'小红书',name:'YangNai',account:'YangNai',link:'',qr:'xiaohongshu-qr.png',icon:'icons/xiaohongshu.svg'},{platform:'抖音',name:'YangNai',account:'@YangNai 29163932218',link:'',qr:'douyin-qr-yangnai.png',icon:'icons/douyin.svg'},{platform:'抖音',name:'博奇',account:'@博奇 boqi69',link:'',qr:'douyin-qr-boqi.png',icon:'icons/douyin.svg'},{platform:'哔哩哔哩',name:'Yang-Nai',account:'Yang-Nai',link:'https://space.bilibili.com/255620838',qr:'bili-qr.png',icon:'icons/bilibili.svg'},{platform:'快手',name:'博奇',account:'博奇',link:'',qr:'kuaishou-qr.png',icon:'icons/kuaishou.svg'},{platform:'QQ',name:'3536255242',account:'3536255242',link:'https://user.qzone.qq.com/3536255242',qr:'qq-qr.png',icon:'icons/qq.svg'},{platform:'微信',name:'anhemao-0427',account:'anhemao-0427',link:'',qr:'wechat-qr.png',icon:'icons/wechat.svg'},{platform:'Instagram',name:'@yangnai554',account:'@yangnai554',link:'https://instagram.com/yangnai554',qr:'instagram-qr.png',icon:'icons/instagram.svg'},{platform:'Threads',name:'@yangnai314',account:'@yangnai314',link:'https://threads.net/@yangnai314',qr:'threads-qr.png',icon:'icons/threads.svg'}]};
-async function token(env){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('yangnai-admin:'+(env.ADMIN_PASSWORD||'')));return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('');}
-async function authed(req,env){if(!env.ADMIN_PASSWORD)return false;const m=(req.headers.get('cookie')||'').match(/yn_admin=([a-f0-9]+)/);return !!m&&m[1]===(await token(env));}
-const json=(o,s=200,h={})=>new Response(JSON.stringify(o),{status:s,headers:{'content-type':'application/json;charset=utf-8','cache-control':'no-store',...h}});
-function cleanKey(k){k=decodeURIComponent(k||'').replace(/^\/+/, '');if(!/^[A-Za-z0-9._\/-]+$/.test(k)||k.includes('..'))return null;const ext=k.split('.').pop().toLowerCase();return TYPES[ext]?k:null;}
-async function getContent(env){try{const o=await env.IMAGES.get('content.json');if(o)return await o.json();}catch(e){}return DEFAULT_CONTENT;}
-const APPLY=`<script>(async()=>{try{const c=await(await fetch('/api/content')).json();const D=${JSON.stringify(DEFAULT_CONTENT)};const rep=(a,b)=>{if(!a||!b||a===b)return;const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.nodeValue.includes(a))n.nodeValue=n.nodeValue.split(a).join(b);}};rep(D.heroTitle,c.heroTitle);const se=[...document.querySelectorAll('p,div,span')].filter(e=>e.textContent.trim().startsWith('一个来自')&&e.textContent.includes('喜欢二次元')).sort((a,b)=>a.textContent.length-b.textContent.length)[0];if(se&&c.heroSubtitle)se.textContent=c.heroSubtitle;rep(D.heroTagline,c.heroTagline);document.querySelectorAll('p').forEach(p=>{if(p.textContent.includes('你好呀'))p.textContent=c.aboutIntro;});for(const k in D.info)rep(D.info[k],c.info&&c.info[k]);const cards=[...document.querySelectorAll('button')].filter(b=>b.querySelector('h3'));const plats=new Set((c.socials||[]).map(s=>s.platform));cards.forEach(card=>{const h=card.querySelector('h3');const s=(c.socials||[]).find(x=>x.platform===h.textContent.trim());if(!s){card.style.display='none';return;}const els=[...card.querySelectorAll('*')].filter(e=>e.children.length===0&&e!==h&&e.textContent.trim());if(els.length)els[els.length-1].textContent=s.account;});const dy=(c.socials||[]).filter(s=>s.platform==='抖音');document.querySelectorAll('button').forEach(b=>{if(b.textContent.includes('YangNai')&&dy[0])b.textContent=dy[0].account;if(b.textContent.includes('博奇')&&dy[1]&&b.closest('dialog'))b.textContent=dy[1].account;});const grid=cards[0]&&cards[0].parentElement;if(grid)(c.socials||[]).forEach(s=>{if(cards.some(card=>card.querySelector('h3').textContent.trim()===s.platform))return;const card=cards[cards.length-1].cloneNode(true);card.style.display='';card.querySelector('h3').textContent=s.platform;const els=[...card.querySelectorAll('*')].filter(e=>e.children.length===0&&e.textContent.trim());if(els.length)els[els.length-1].textContent=s.account;const img=card.querySelector('img');if(img&&s.icon)img.src='/images/'+s.icon;card.onclick=()=>{if(s.link)window.open(s.link,'_blank');else if(s.qr)window.open('/images/'+s.qr,'_blank');};grid.appendChild(card);});}catch(e){}})();</`+`script>`;
-const PAGE=`<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>网站管理 · 阳奈</title><style>body{font-family:system-ui,sans-serif;margin:0;background:#eaf7ee;color:#234}main{max-width:980px;margin:auto;padding:28px 18px}h1{color:#2f7d63}.card{background:#fff;border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 8px 30px #0001}input,button,select,textarea{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid #bcd}button{background:#4a9d84;color:#fff;border:0;cursor:pointer}button.del{background:#c0392b}button.tab{background:#dff5e6;color:#234}button.tab.on{background:#4a9d84;color:#fff}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}.item{background:#fff;border-radius:14px;padding:12px;box-shadow:0 4px 18px #0001;word-break:break-all}.item img{width:100%;height:140px;object-fit:contain;background:#f4f4f4;border-radius:10px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.badge{font-size:.75rem;background:#dff5e6;padding:2px 8px;border-radius:99px}label{display:block;margin:10px 0 4px;font-weight:600}label input,label textarea{width:100%;box-sizing:border-box;font-weight:400}.soc{border:1px solid #dde;border-radius:12px;padding:12px;margin:10px 0}.soc input{margin:3px}</style></head><body><main><h1>✿ 网站管理</h1><p><a href="/">← 返回主页</a></p><div id="login" class="card" hidden><h2>管理员登录</h2><form id="lf"><input type="password" id="pw" placeholder="密码" required autocomplete="current-password"> <button>登录</button></form><p id="le"></p></div><div id="app" hidden><div class="row"><button class="tab on" id="tabImg">图片管理</button><button class="tab" id="tabCon">内容管理</button><button id="logout">登出</button></div><section id="secImg"><div class="card"><h2>上传 / 取代图片</h2><p>选择要取代的网站图片，或输入新文件名。上传后主页即时使用新图；删除 R2 版本会恢复静态原图。</p><form id="uf"><select id="target"></select> <input id="key" placeholder="自定义文件名（可留空）"> <input type="file" id="file" accept="image/*" required> <button>上传</button></form><p id="ue"></p><button id="testup" type="button">测试上传（复制头像）</button></div><h2>目前图片</h2><div class="grid" id="grid"></div></section><section id="secCon" hidden><div class="card"><h2>内容管理</h2><div id="cform"></div><h3>社交账号</h3><div id="socials"></div><div class="row"><button id="addSoc" type="button">＋ 添加账号</button><button id="saveCon" type="button">保存内容</button></div><p id="ce"></p></div></section></div></main><script>
-const $=id=>document.getElementById(id);let CONTENT=null;
-function showTab(con){$('secImg').hidden=con;$('secCon').hidden=!con;$('tabImg').classList.toggle('on',!con);$('tabCon').classList.toggle('on',con);if(con)loadContent();}
-$('tabImg').onclick=()=>showTab(false);$('tabCon').onclick=()=>showTab(true);
-async function load(){const r=await fetch('/api/images');if(r.status===401){$('login').hidden=false;$('app').hidden=true;return;}$('login').hidden=true;$('app').hidden=false;const d=await r.json();$('target').innerHTML=d.items.map(i=>'<option>'+i.key+'</option>').join('');$('grid').innerHTML=d.items.map(i=>'<div class="item"><img src="/images/'+i.key+'?t='+Date.now()+'" alt=""><div>'+i.key+'</div><span class="badge">'+(i.managed?'R2 已取代':'静态原图')+'</span><div class="row"><a href="/images/'+i.key+'" target="_blank">预览</a>'+(i.managed?'<button class="del" onclick="del(\\''+i.key+'\\')">删除 R2 版</button>':'')+'</div></div>').join('');}
-async function del(k){if(!confirm('删除 '+k+' 的 R2 版本？'))return;await fetch('/api/images?key='+encodeURIComponent(k),{method:'DELETE'});load();}
-const FIELDS=[['heroTitle','主标题'],['heroSubtitle','副标题'],['heroTagline','标语'],['aboutIntro','关于我介绍']];const INFO=[['name','名字'],['gender','性别'],['zodiac','星座'],['birthDate','生日'],['location','所在地'],['online','在线时间']];
-async function loadContent(){CONTENT=await(await fetch('/api/content')).json();$('cform').innerHTML=FIELDS.map(f=>'<label>'+f[1]+'<textarea id="cf_'+f[0]+'" rows="2"></textarea></label>').join('')+'<h3>个人信息</h3>'+INFO.map(f=>'<label>'+f[1]+'<input id="ci_'+f[0]+'"></label>').join('');FIELDS.forEach(f=>$('cf_'+f[0]).value=CONTENT[f[0]]||'');INFO.forEach(f=>$('ci_'+f[0]).value=(CONTENT.info||{})[f[0]]||'');renderSocials();}
-function renderSocials(){$('socials').innerHTML=CONTENT.socials.map((s,i)=>'<div class="soc"><b>#'+(i+1)+'</b> <input data-i="'+i+'" data-k="platform" placeholder="平台" value="'+(s.platform||'')+'"><input data-i="'+i+'" data-k="name" placeholder="名称" value="'+(s.name||'')+'"><input data-i="'+i+'" data-k="account" placeholder="账号" value="'+(s.account||'')+'"><input data-i="'+i+'" data-k="link" placeholder="主页链接" value="'+(s.link||'')+'"><input data-i="'+i+'" data-k="qr" placeholder="二维码图片" value="'+(s.qr||'')+'"><input data-i="'+i+'" data-k="icon" placeholder="图标" value="'+(s.icon||'')+'"><button class="del" type="button" onclick="rmSoc('+i+')">删除</button></div>').join('');}
-function collectSocials(){document.querySelectorAll('#socials input').forEach(inp=>{CONTENT.socials[+inp.dataset.i][inp.dataset.k]=inp.value;});}
-function rmSoc(i){collectSocials();CONTENT.socials.splice(i,1);renderSocials();}
-$('addSoc').onclick=()=>{collectSocials();CONTENT.socials.push({platform:'新平台',name:'',account:'',link:'',qr:'',icon:''});renderSocials();};
-$('saveCon').onclick=async()=>{collectSocials();FIELDS.forEach(f=>CONTENT[f[0]]=$('cf_'+f[0]).value);CONTENT.info=CONTENT.info||{};INFO.forEach(f=>CONTENT.info[f[0]]=$('ci_'+f[0]).value);const r=await fetch('/api/content',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(CONTENT)});$('ce').textContent=r.ok?'保存成功 ✓ 刷新主页即可看到':(r.status===401?'登录已过期，请重新登录':'保存失败');alert($('ce').textContent);if(r.status===401)load();};
-$('lf').onsubmit=async e=>{e.preventDefault();const r=await fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:$('pw').value})});$('le').textContent=r.ok?'':'密码错误';load();};
-$('uf').onsubmit=async e=>{e.preventDefault();const fd=new FormData();fd.append('key',$('key').value||$('target').value);fd.append('file',$('file').files[0]);const r=await fetch('/api/images',{method:'POST',body:fd});$('ue').textContent=r.ok?'上传成功 ✓':'上传失败：'+(await r.text());load();};
-$('testup').onclick=async()=>{const b=await(await fetch('/images/avatar.webp')).blob();const fd=new FormData();fd.append('key','test-upload.webp');fd.append('file',new File([b],'test-upload.webp',{type:'image/webp'}));const r=await fetch('/api/images',{method:'POST',body:fd});$('ue').textContent=r.ok?'测试上传成功 ✓':'测试上传失败';load();};
-$('logout').onclick=async()=>{await fetch('/api/logout',{method:'POST'});load();};
+// ============================================================
+// src/index.js —— Cloudflare Worker 入口
+//
+// 职责：
+//   1. /admin           管理页（图片管理 + 内容管理，密码登录）
+//   2. /api/login       登录 / 登出（cookie 会话）
+//   3. /api/images      图片列表 / 上传 / 删除（存 R2）
+//   4. /api/content     内容 JSON 读取（公开）/ 保存（需登录，存 R2）
+//   5. /images/*        优先读 R2，没有时 fallback 到静态 /assets/*
+//   6. 其他路径          交给静态资产（public/ 目录）
+//
+// 绑定（见 wrangler.jsonc）：
+//   ASSETS  静态资产；IMAGES  R2 bucket yangnai-images
+//   ADMIN_PASSWORD  管理密码（Worker secret）
+// ============================================================
+
+// 网站自带图片清单（管理页列表的默认项）
+const STATIC_IMAGES = [
+  'avatar.webp',
+  'avatar.jpg',
+  'xiaohongshu-qr.png',
+  'douyin-qr-yangnai.png',
+  'douyin-qr-boqi.png',
+  'bili-qr.png',
+  'kuaishou-qr.png',
+  'qq-qr.png',
+  'wechat-qr.png',
+  'instagram-qr.png',
+  'threads-qr.png',
+  'icons/xiaohongshu.svg',
+  'icons/douyin.svg',
+  'icons/bilibili.svg',
+  'icons/kuaishou.svg',
+  'icons/qq.svg',
+  'icons/wechat.svg',
+  'icons/instagram.svg',
+  'icons/threads.svg',
+];
+
+// 允许的图片扩展名 -> MIME 类型
+const IMAGE_TYPES = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  webp: 'image/webp',
+  gif: 'image/gif',
+  svg: 'image/svg+xml',
+  avif: 'image/avif',
+};
+
+// 后台从未保存过内容时，/api/content 返回的默认内容
+const DEFAULT_CONTENT = {
+  heroTitle: '阳奈 ✦',
+  heroSubtitle: '一个来自上海的男生，喜欢二次元',
+  heroTagline: '来自上海，几乎全天在线',
+  aboutIntro: '你好呀，我是阳奈，一个来自上海的男生，平时几乎全天在线。',
+  info: {
+    name: '阳奈',
+    gender: '男生',
+    zodiac: '双鱼座',
+    birthDate: '2008年3月14日',
+    location: '上海',
+    online: '几乎全天在线',
+  },
+  socials: [
+    { platform: '小红书', name: 'YangNai', account: 'YangNai', link: '', qr: 'xiaohongshu-qr.png', icon: 'icons/xiaohongshu.svg' },
+    { platform: '抖音', name: 'YangNai', account: '@YangNai 29163932218', link: '', qr: 'douyin-qr-yangnai.png', icon: 'icons/douyin.svg' },
+    { platform: '抖音', name: '博奇', account: '@博奇 boqi69', link: '', qr: 'douyin-qr-boqi.png', icon: 'icons/douyin.svg' },
+    { platform: '哔哩哔哩', name: 'Yang-Nai', account: 'Yang-Nai', link: 'https://space.bilibili.com/255620838', qr: 'bili-qr.png', icon: 'icons/bilibili.svg' },
+    { platform: '快手', name: '博奇', account: '博奇', link: '', qr: 'kuaishou-qr.png', icon: 'icons/kuaishou.svg' },
+    { platform: 'QQ', name: '3536255242', account: '3536255242', link: 'https://user.qzone.qq.com/3536255242', qr: 'qq-qr.png', icon: 'icons/qq.svg' },
+    { platform: '微信', name: 'anhemao-0427', account: 'anhemao-0427', link: '', qr: 'wechat-qr.png', icon: 'icons/wechat.svg' },
+    { platform: 'Instagram', name: '@yangnai554', account: '@yangnai554', link: 'https://instagram.com/yangnai554', qr: 'instagram-qr.png', icon: 'icons/instagram.svg' },
+    { platform: 'Threads', name: '@yangnai314', account: '@yangnai314', link: 'https://threads.net/@yangnai314', qr: 'threads-qr.png', icon: 'icons/threads.svg' },
+  ],
+};
+
+// ---- 登录会话 ----------------------------------------------------
+// cookie 里存的是密码的 SHA-256 哈希，不存密码本身；
+// 改密码后旧 cookie 自动失效。
+async function sessionToken(env) {
+  const data = new TextEncoder().encode('yangnai-admin:' + (env.ADMIN_PASSWORD || ''));
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  return [...new Uint8Array(digest)]
+    .map((byte) => byte.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+async function isAuthed(request, env) {
+  if (!env.ADMIN_PASSWORD) return false;
+  const match = (request.headers.get('cookie') || '').match(/yn_admin=([a-f0-9]+)/);
+  return !!match && match[1] === (await sessionToken(env));
+}
+
+// ---- 小工具 ------------------------------------------------------
+function jsonResponse(object, status = 200, extraHeaders = {}) {
+  return new Response(JSON.stringify(object), {
+    status,
+    headers: {
+      'content-type': 'application/json;charset=utf-8',
+      'cache-control': 'no-store',
+      ...extraHeaders,
+    },
+  });
+}
+
+// 校验图片文件名：只允许安全字符与图片扩展名，防路径穿越
+function cleanImageKey(rawKey) {
+  const key = decodeURIComponent(rawKey || '').replace(/^\/+/, '');
+  if (!/^[A-Za-z0-9._\/-]+$/.test(key) || key.includes('..')) return null;
+  const extension = key.split('.').pop().toLowerCase();
+  return IMAGE_TYPES[extension] ? key : null;
+}
+
+// 读取后台保存的内容；没有保存过则返回默认内容
+async function getContent(env) {
+  try {
+    const object = await env.IMAGES.get('content.json');
+    if (object) return await object.json();
+  } catch (error) {
+    // 读取失败时走默认内容，不让主页报错
+  }
+  return DEFAULT_CONTENT;
+}
+
+// ---- 管理页 HTML --------------------------------------------------
+// 图片管理 / 内容管理双标签，逻辑在页面内嵌脚本里。
+const ADMIN_PAGE = `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>网站管理 · 阳奈</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #eaf7ee; color: #234; }
+  main { max-width: 980px; margin: auto; padding: 28px 18px; }
+  h1 { color: #2f7d63; }
+  .card { background: #fff; border-radius: 16px; padding: 20px; margin: 16px 0; box-shadow: 0 8px 30px #0001; }
+  input, button, select, textarea { font: inherit; padding: 9px 12px; border-radius: 10px; border: 1px solid #bcd; }
+  button { background: #4a9d84; color: #fff; border: 0; cursor: pointer; }
+  button.del { background: #c0392b; }
+  button.tab { background: #dff5e6; color: #234; }
+  button.tab.on { background: #4a9d84; color: #fff; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+  .item { background: #fff; border-radius: 14px; padding: 12px; box-shadow: 0 4px 18px #0001; word-break: break-all; }
+  .item img { width: 100%; height: 140px; object-fit: contain; background: #f4f4f4; border-radius: 10px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .badge { font-size: .75rem; background: #dff5e6; padding: 2px 8px; border-radius: 99px; }
+  label { display: block; margin: 10px 0 4px; font-weight: 600; }
+  label input, label textarea { width: 100%; box-sizing: border-box; font-weight: 400; }
+  .soc { border: 1px solid #dde; border-radius: 12px; padding: 12px; margin: 10px 0; }
+  .soc input { margin: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>✿ 网站管理</h1>
+  <p><a href="/">← 返回主页</a></p>
+
+  <!-- 登录区：未登录时显示 -->
+  <div id="login" class="card" hidden>
+    <h2>管理员登录</h2>
+    <form id="lf">
+      <input type="password" id="pw" placeholder="密码" required autocomplete="current-password">
+      <button>登录</button>
+    </form>
+    <p id="le"></p>
+  </div>
+
+  <!-- 管理区：登录后显示 -->
+  <div id="app" hidden>
+    <div class="row">
+      <button class="tab on" id="tabImg">图片管理</button>
+      <button class="tab" id="tabCon">内容管理</button>
+      <button id="logout">登出</button>
+    </div>
+
+    <!-- 图片管理 -->
+    <section id="secImg">
+      <div class="card">
+        <h2>上传 / 取代图片</h2>
+        <p>选择要取代的网站图片，或输入新文件名。上传后主页即时使用新图；删除 R2 版本会恢复静态原图。</p>
+        <form id="uf">
+          <select id="target"></select>
+          <input id="key" placeholder="自定义文件名（可留空）">
+          <input type="file" id="file" accept="image/*" required>
+          <button>上传</button>
+        </form>
+        <p id="ue"></p>
+        <button id="testup" type="button">测试上传（复制头像）</button>
+      </div>
+      <h2>目前图片</h2>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <!-- 内容管理 -->
+    <section id="secCon" hidden>
+      <div class="card">
+        <h2>内容管理</h2>
+        <div id="cform"></div>
+        <h3>社交账号</h3>
+        <div id="socials"></div>
+        <div class="row">
+          <button id="addSoc" type="button">＋ 添加账号</button>
+          <button id="saveCon" type="button">保存内容</button>
+        </div>
+        <p id="ce"></p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let CONTENT = null; // 当前编辑中的内容 JSON
+
+// ---- 标签切换 ----------------------------------------------------
+function showTab(showContent) {
+  $('secImg').hidden = showContent;
+  $('secCon').hidden = !showContent;
+  $('tabImg').classList.toggle('on', !showContent);
+  $('tabCon').classList.toggle('on', showContent);
+  if (showContent) loadContent();
+}
+$('tabImg').onclick = () => showTab(false);
+$('tabCon').onclick = () => showTab(true);
+
+// ---- 图片管理 ----------------------------------------------------
+// 加载图片列表；401 表示未登录，显示登录区
+async function load() {
+  const response = await fetch('/api/images');
+  if (response.status === 401) {
+    $('login').hidden = false;
+    $('app').hidden = true;
+    return;
+  }
+  $('login').hidden = true;
+  $('app').hidden = false;
+  const data = await response.json();
+  $('target').innerHTML = data.items.map((i) => '<option>' + i.key + '</option>').join('');
+  $('grid').innerHTML = data.items.map((i) =>
+    '<div class="item">' +
+      '<img src="/images/' + i.key + '?t=' + Date.now() + '" alt="">' +
+      '<div>' + i.key + '</div>' +
+      '<span class="badge">' + (i.managed ? 'R2 已取代' : '静态原图') + '</span>' +
+      '<div class="row"><a href="/images/' + i.key + '" target="_blank">预览</a>' +
+      (i.managed ? '<button class="del" onclick="del(\\'' + i.key + '\\')">删除 R2 版</button>' : '') +
+      '</div></div>'
+  ).join('');
+}
+
+// 删除某张图的 R2 版本（主页自动恢复静态原图）
+async function del(key) {
+  if (!confirm('删除 ' + key + ' 的 R2 版本？')) return;
+  await fetch('/api/images?key=' + encodeURIComponent(key), { method: 'DELETE' });
+  load();
+}
+
+// ---- 内容管理 ----------------------------------------------------
+const TEXT_FIELDS = [
+  ['heroTitle', '主标题'],
+  ['heroSubtitle', '副标题'],
+  ['heroTagline', '标语'],
+  ['aboutIntro', '关于我介绍'],
+];
+const INFO_FIELDS = [
+  ['name', '名字'],
+  ['gender', '性别'],
+  ['zodiac', '星座'],
+  ['birthDate', '生日'],
+  ['location', '所在地'],
+  ['online', '在线时间'],
+];
+
+// 读取内容并填入表单
+async function loadContent() {
+  CONTENT = await (await fetch('/api/content')).json();
+  $('cform').innerHTML =
+    TEXT_FIELDS.map((f) => '<label>' + f[1] + '<textarea id="cf_' + f[0] + '" rows="2"></textarea></label>').join('') +
+    '<h3>个人信息</h3>' +
+    INFO_FIELDS.map((f) => '<label>' + f[1] + '<input id="ci_' + f[0] + '"></label>').join('');
+  TEXT_FIELDS.forEach((f) => { $('cf_' + f[0]).value = CONTENT[f[0]] || ''; });
+  INFO_FIELDS.forEach((f) => { $('ci_' + f[0]).value = (CONTENT.info || {})[f[0]] || ''; });
+  renderSocials();
+}
+
+// 渲染社交账号编辑行
+function renderSocials() {
+  $('socials').innerHTML = CONTENT.socials.map((s, i) =>
+    '<div class="soc"><b>#' + (i + 1) + '</b> ' +
+    '<input data-i="' + i + '" data-k="platform" placeholder="平台" value="' + (s.platform || '') + '">' +
+    '<input data-i="' + i + '" data-k="name" placeholder="名称" value="' + (s.name || '') + '">' +
+    '<input data-i="' + i + '" data-k="account" placeholder="账号" value="' + (s.account || '') + '">' +
+    '<input data-i="' + i + '" data-k="link" placeholder="主页链接" value="' + (s.link || '') + '">' +
+    '<input data-i="' + i + '" data-k="qr" placeholder="二维码图片" value="' + (s.qr || '') + '">' +
+    '<input data-i="' + i + '" data-k="icon" placeholder="图标" value="' + (s.icon || '') + '">' +
+    '<button class="del" type="button" onclick="rmSoc(' + i + ')">删除</button></div>'
+  ).join('');
+}
+
+// 把表单里的社交账号读回 CONTENT（增删/保存前调用）
+function collectSocials() {
+  document.querySelectorAll('#socials input').forEach((input) => {
+    CONTENT.socials[+input.dataset.i][input.dataset.k] = input.value;
+  });
+}
+
+function rmSoc(index) {
+  collectSocials();
+  CONTENT.socials.splice(index, 1);
+  renderSocials();
+}
+
+$('addSoc').onclick = () => {
+  collectSocials();
+  CONTENT.socials.push({ platform: '新平台', name: '', account: '', link: '', qr: '', icon: '' });
+  renderSocials();
+};
+
+// 保存内容：结果用弹窗提示，避免提示在屏幕外看不到
+$('saveCon').onclick = async () => {
+  collectSocials();
+  TEXT_FIELDS.forEach((f) => { CONTENT[f[0]] = $('cf_' + f[0]).value; });
+  CONTENT.info = CONTENT.info || {};
+  INFO_FIELDS.forEach((f) => { CONTENT.info[f[0]] = $('ci_' + f[0]).value; });
+  const response = await fetch('/api/content', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(CONTENT),
+  });
+  $('ce').textContent = response.ok
+    ? '保存成功 ✓ 刷新主页即可看到'
+    : (response.status === 401 ? '登录已过期，请重新登录' : '保存失败');
+  alert($('ce').textContent);
+  if (response.status === 401) load();
+};
+
+// ---- 登录 / 上传 / 登出 -------------------------------------------
+$('lf').onsubmit = async (event) => {
+  event.preventDefault();
+  const response = await fetch('/api/login', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ password: $('pw').value }),
+  });
+  $('le').textContent = response.ok ? '' : '密码错误';
+  load();
+};
+
+$('uf').onsubmit = async (event) => {
+  event.preventDefault();
+  const formData = new FormData();
+  formData.append('key', $('key').value || $('target').value);
+  formData.append('file', $('file').files[0]);
+  const response = await fetch('/api/images', { method: 'POST', body: formData });
+  $('ue').textContent = response.ok ? '上传成功 ✓' : '上传失败：' + (await response.text());
+  load();
+};
+
+// 一键自检：把现有头像复制上传为 test-upload.webp
+$('testup').onclick = async () => {
+  const blob = await (await fetch('/images/avatar.webp')).blob();
+  const formData = new FormData();
+  formData.append('key', 'test-upload.webp');
+  formData.append('file', new File([blob], 'test-upload.webp', { type: 'image/webp' }));
+  const response = await fetch('/api/images', { method: 'POST', body: formData });
+  $('ue').textContent = response.ok ? '测试上传成功 ✓' : '测试上传失败';
+  load();
+};
+
+$('logout').onclick = async () => {
+  await fetch('/api/logout', { method: 'POST' });
+  load();
+};
+
 load();
-</script></body></html>`;
-export default{async fetch(req,env){
-const url=new URL(req.url),p=url.pathname;
-if(p==='/admin'||p==='/admin/')return new Response(PAGE,{headers:{'content-type':'text/html;charset=utf-8','cache-control':'no-store','x-robots-tag':'noindex'}});
-if(p==='/api/login'&&req.method==='POST'){const b=await req.json().catch(()=>({}));if(env.ADMIN_PASSWORD&&b.password===env.ADMIN_PASSWORD)return json({ok:true},200,{'set-cookie':'yn_admin='+(await token(env))+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=86400'});return json({error:'bad password'},401);}
-if(p==='/api/logout'&&req.method==='POST')return json({ok:true},200,{'set-cookie':'yn_admin=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0'});
-if(p==='/api/content'){
-if(req.method==='GET')return json(await getContent(env));
-if(req.method==='POST'){if(!(await authed(req,env)))return json({error:'unauthorized'},401);const b=await req.json().catch(()=>null);if(!b||typeof b!=='object'||!Array.isArray(b.socials))return json({error:'bad content'},400);await env.IMAGES.put('content.json',JSON.stringify(b),{httpMetadata:{contentType:'application/json'}});return json({ok:true});}
-}
-if(p==='/api/images'){
-if(!(await authed(req,env)))return json({error:'unauthorized'},401);
-if(req.method==='GET'){const list=await env.IMAGES.list();const managed=new Set(list.objects.map(o=>o.key).filter(k=>k!=='content.json'));const keys=[...new Set([...STATIC,...managed])];return json({items:keys.map(k=>({key:k,managed:managed.has(k)}))});}
-if(req.method==='POST'){const fd=await req.formData();const key=cleanKey(fd.get('key'));const file=fd.get('file');if(!key||!file||typeof file==='string')return json({error:'bad key/file'},400);if(file.size>5*1024*1024)return json({error:'file too large (max 5MB)'},413);const ext=key.split('.').pop().toLowerCase();await env.IMAGES.put(key,file.stream(),{httpMetadata:{contentType:TYPES[ext]}});return json({ok:true,key});}
-if(req.method==='DELETE'){const key=cleanKey(url.searchParams.get('key'));if(!key)return json({error:'bad key'},400);await env.IMAGES.delete(key);return json({ok:true,key});}
-}
-if(p.startsWith('/images/')){const key=cleanKey(p.slice(8));if(!key)return new Response('Not found',{status:404});const obj=await env.IMAGES.get(key);if(obj)return new Response(obj.body,{headers:{'content-type':obj.httpMetadata?.contentType||TYPES[key.split('.').pop().toLowerCase()]||'application/octet-stream','cache-control':'public, max-age=300','x-content-type-options':'nosniff'}});return env.ASSETS.fetch(new Request(new URL('/assets/'+key,url.origin),req));}
-if(p==='/'||p==='/index.html'){const res=await env.ASSETS.fetch(req);const ct=res.headers.get('content-type')||'';if(ct.includes('text/html')){const html=await res.text();return new Response(html.replace('</body>',APPLY+'</body>'),{status:res.status,headers:{'content-type':'text/html;charset=utf-8','cache-control':'no-cache'}});}return res;}
-return env.ASSETS.fetch(req);
-}};
+</script>
+</body>
+</html>`;
+
+// ---- Worker 入口 ---------------------------------------------------
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const path = url.pathname;
+
+    // 管理页
+    if (path === '/admin' || path === '/admin/') {
+      return new Response(ADMIN_PAGE, {
+        headers: {
+          'content-type': 'text/html;charset=utf-8',
+          'cache-control': 'no-store',
+          'x-robots-tag': 'noindex',
+        },
+      });
+    }
+
+    // 登录：密码正确则下发会话 cookie（24 小时）
+    if (path === '/api/login' && request.method === 'POST') {
+      const body = await request.json().catch(() => ({}));
+      if (env.ADMIN_PASSWORD && body.password === env.ADMIN_PASSWORD) {
+        return jsonResponse({ ok: true }, 200, {
+          'set-cookie':
+            'yn_admin=' + (await sessionToken(env)) +
+            '; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=86400',
+        });
+      }
+      return jsonResponse({ error: 'bad password' }, 401);
+    }
+
+    // 登出：清除 cookie
+    if (path === '/api/logout' && request.method === 'POST') {
+      return jsonResponse({ ok: true }, 200, {
+        'set-cookie': 'yn_admin=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0',
+      });
+    }
+
+    // 内容 JSON：GET 公开（主页读取），POST 需登录（后台保存到 R2）
+    if (path === '/api/content') {
+      if (request.method === 'GET') {
+        return jsonResponse(await getContent(env));
+      }
+      if (request.method === 'POST') {
+        if (!(await isAuthed(request, env))) {
+          return jsonResponse({ error: 'unauthorized' }, 401);
+        }
+        const body = await request.json().catch(() => null);
+        if (!body || typeof body !== 'object' || !Array.isArray(body.socials)) {
+          return jsonResponse({ error: 'bad content' }, 400);
+        }
+        await env.IMAGES.put('content.json', JSON.stringify(body), {
+          httpMetadata: { contentType: 'application/json' },
+        });
+        return jsonResponse({ ok: true });
+      }
+    }
+
+    // 图片管理 API（全部需登录）
+    if (path === '/api/images') {
+      if (!(await isAuthed(request, env))) {
+        return jsonResponse({ error: 'unauthorized' }, 401);
+      }
+
+      // 列表：静态图片 + R2 里已取代/新增的图片
+      if (request.method === 'GET') {
+        const list = await env.IMAGES.list();
+        const managed = new Set(
+          list.objects.map((o) => o.key).filter((key) => key !== 'content.json'),
+        );
+        const keys = [...new Set([...STATIC_IMAGES, ...managed])];
+        return jsonResponse({
+          items: keys.map((key) => ({ key, managed: managed.has(key) })),
+        });
+      }
+
+      // 上传 / 取代（限 5MB）
+      if (request.method === 'POST') {
+        const formData = await request.formData();
+        const key = cleanImageKey(formData.get('key'));
+        const file = formData.get('file');
+        if (!key || !file || typeof file === 'string') {
+          return jsonResponse({ error: 'bad key/file' }, 400);
+        }
+        if (file.size > 5 * 1024 * 1024) {
+          return jsonResponse({ error: 'file too large (max 5MB)' }, 413);
+        }
+        const extension = key.split('.').pop().toLowerCase();
+        await env.IMAGES.put(key, file.stream(), {
+          httpMetadata: { contentType: IMAGE_TYPES[extension] },
+        });
+        return jsonResponse({ ok: true, key });
+      }
+
+      // 删除 R2 版本（主页恢复静态原图）
+      if (request.method === 'DELETE') {
+        const key = cleanImageKey(url.searchParams.get('key'));
+        if (!key) return jsonResponse({ error: 'bad key' }, 400);
+        await env.IMAGES.delete(key);
+        return jsonResponse({ ok: true, key });
+      }
+    }
+
+    // 图片服务：优先 R2，没有则 fallback 到静态 /assets/*
+    if (path.startsWith('/images/')) {
+      const key = cleanImageKey(path.slice('/images/'.length));
+      if (!key) return new Response('Not found', { status: 404 });
+      const object = await env.IMAGES.get(key);
+      if (object) {
+        return new Response(object.body, {
+          headers: {
+            'content-type':
+              object.httpMetadata?.contentType ||
+              IMAGE_TYPES[key.split('.').pop().toLowerCase()] ||
+              'application/octet-stream',
+            'cache-control': 'public, max-age=300',
+            'x-content-type-options': 'nosniff',
+          },
+        });
+      }
+      return env.ASSETS.fetch(new Request(new URL('/assets/' + key, url.origin), request));
+    }
+
+    // 其他路径：静态资产（主页、content.js、sitemap、404 等）
+    return env.ASSETS.fetch(request);
+  },
+};
