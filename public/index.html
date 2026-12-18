@@ -338,6 +338,7 @@
       <div class="nav-links" id="navLinks">
         <a href="#about">关于我</a>
         <a href="#social">社交媒体</a>
+          <a href="#guestbook">留言板</a>
         <a href="#history">历史上的今天</a>
       </div>
     </div>
@@ -499,7 +500,8 @@
     <div class="container">
       <div class="footer-logo hand">✿ 阳奈</div>
       <p>对世界大部分人来说，我就是可有可无的人嘛</p>
-      <div class="footer-links"><a href="#about">关于我</a><a href="#social">社交媒体</a><a href="#history">历史上的今天</a></div>
+      <div class="footer-links"><a href="#about">关于我</a><a href="#social">社交媒体</a>
+          <a href="#guestbook">留言板</a><a href="#history">历史上的今天</a></div>
       <div class="footer-bottom">© 2026 阳奈 · Made with ♥</div>
     </div>
   </footer>
@@ -719,6 +721,6 @@ var links={'Instagram':'https://instagram.com/yangnai554','Threads':'https://thr
 document.querySelectorAll('h3').forEach(function(t){var u=links[t.textContent.trim()];if(!u)return;var card=t.closest('button');if(!card||card.dataset.linked)return;card.dataset.linked='1';var a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener noreferrer';a.textContent='打开主页 ↗';a.style.cssText='display:block;text-align:center;padding:6px;font-size:.9rem;color:#b3124f;font-weight:600';card.after(a);});
 })();
 </script>
-<script src="/content.js" defer></script><script src="/history.js" defer></script><script src="/weather.js" defer></script>
+<script src="/content.js" defer></script><script src="/history.js" defer></script><script src="/weather.js" defer></script><script src="/guestbook.js" defer></script>
 <script src="/anon.js" defer></script><script src="/player.js" defer></script></body>
 </html>
