@@ -35,32 +35,34 @@
   // 播放器样式（粉/薄荷玻璃主题，与 theme.css 色板一致）
   const style = document.createElement('style');
   style.textContent =
-    '#music-player{max-width:760px;margin:24px auto;padding:20px;border-radius:24px;' +
-    'background:rgba(255,255,255,.78);backdrop-filter:blur(14px);border:1px solid #E58A9D;' +
-    'box-shadow:0 12px 36px rgba(229,138,157,.18);color:#3B3335;font-family:inherit}' +
-    '#music-player h2{margin:0 0 14px;font-size:1.25rem}' +
-    '.mp-main{display:flex;gap:16px;align-items:center;flex-wrap:wrap}' +
-    '.mp-cover{width:88px;height:88px;border-radius:16px;object-fit:cover;background:#FADCE2}' +
-    '.mp-info{flex:1;min-width:180px}.mp-title{font-weight:700;font-size:1.05rem}' +
-    '.mp-artist{color:#8C7E82;margin-top:4px}' +
-    '.mp-controls{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}' +
+    '#music-player{position:fixed;right:18px;bottom:18px;z-index:1200;width:300px;max-width:calc(100vw - 36px);' +
+    'padding:14px;border-radius:20px;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);' +
+    'border:1px solid #E58A9D;box-shadow:0 12px 36px rgba(229,138,157,.25);color:#3B3335;font-family:inherit}' +
+    '#music-player h2{margin:0 0 10px;font-size:1rem;display:flex;justify-content:space-between;align-items:center}' +
+    '.mp-toggle{border:none;background:#FADCE2;color:#3B3335;border-radius:999px;width:28px;height:28px;cursor:pointer;font:inherit;line-height:1}' +
+    '#music-player.collapsed .mp-body{display:none}' +
+    '.mp-main{display:flex;gap:12px;align-items:center}' +
+    '.mp-cover{width:56px;height:56px;border-radius:12px;object-fit:cover;background:#FADCE2;flex-shrink:0}' +
+    '.mp-info{flex:1;min-width:0}.mp-title{font-weight:700;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.mp-artist{color:#8C7E82;margin-top:2px;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.mp-controls{display:flex;gap:8px;align-items:center;margin-top:10px}' +
     '.mp-btn{border:1px solid #E58A9D;background:#E58A9D;color:#fff;border-radius:999px;' +
-    'padding:8px 16px;cursor:pointer;font:inherit;font-weight:600}' +
+    'padding:6px 12px;cursor:pointer;font:inherit;font-weight:600;font-size:.85rem}' +
     '.mp-btn:hover{filter:brightness(1.05)}' +
-    '.mp-progress{flex:1;min-width:140px;accent-color:#E58A9D}' +
-    '.mp-volume{width:90px;accent-color:#5EA897}' +
-    '.mp-time{color:#8C7E82;font-size:.85rem;min-width:92px;text-align:center}' +
-    '.mp-list{margin:14px 0 0;padding:0;list-style:none}' +
-    '.mp-list li{padding:9px 12px;border-radius:12px;cursor:pointer;color:#8C7E82}' +
+    '.mp-progress{flex:1;min-width:0;accent-color:#E58A9D}' +
+    '.mp-volume{width:64px;accent-color:#5EA897}' +
+    '.mp-time{color:#8C7E82;font-size:.8rem;white-space:nowrap}' +
+    '.mp-list{margin:10px 0 0;padding:0;list-style:none;max-height:132px;overflow-y:auto}' +
+    '.mp-list li{padding:7px 10px;border-radius:10px;cursor:pointer;color:#8C7E82;font-size:.9rem}' +
     '.mp-list li:hover{background:#FADCE2}.mp-list li.on{background:#D4F0E7;color:#3B3335;font-weight:600}';
   document.head.appendChild(style);
 
-  // 播放器结构，插入页脚之前
+  // 播放器结构：右下角悬浮小框，可收起
   const section = document.createElement('section');
   section.id = 'music-player';
   section.innerHTML =
-    '<h2>🎵 我的歌单</h2>' +
-    '<div class="mp-main">' +
+    '<h2>🎵 我的歌单 <button class="mp-toggle" type="button" aria-label="收起播放器">−</button></h2>' +
+    '<div class="mp-body"><div class="mp-main">' +
     '<img class="mp-cover" alt="专辑封面">' +
     '<div class="mp-info"><div class="mp-title"></div><div class="mp-artist"></div>' +
     '<div class="mp-controls">' +
@@ -74,10 +76,14 @@
     '<span aria-hidden="true">🔊</span>' +
     '<input class="mp-volume" type="range" min="0" max="100" value="80" aria-label="音量">' +
     '</div></div></div>' +
-    '<ul class="mp-list"></ul>';
-  const footer = document.querySelector('footer');
-  if (footer) footer.parentNode.insertBefore(section, footer);
-  else document.body.appendChild(section);
+    '<ul class="mp-list"></ul></div>';
+  document.body.appendChild(section);
+  const toggleBtn = section.querySelector('.mp-toggle');
+  toggleBtn.onclick = () => {
+    const collapsed = section.classList.toggle('collapsed');
+    toggleBtn.textContent = collapsed ? '+' : '−';
+    toggleBtn.setAttribute('aria-label', collapsed ? '展开播放器' : '收起播放器');
+  };
 
   const audio = new Audio();
   audio.preload = 'metadata';
