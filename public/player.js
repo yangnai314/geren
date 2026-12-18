@@ -47,9 +47,13 @@
     '#music-player.collapsed{width:auto;padding:8px 12px;border-radius:999px}' +
     '#music-player.collapsed h2{margin:0;font-size:.9rem;gap:10px}' +
     '#music-player.collapsed .mp-body{display:none}' +
-    '@media (max-width:640px){#music-player{right:12px;bottom:12px;width:264px;padding:12px}' +
-    '#music-player h2{font-size:.92rem;margin-bottom:8px}.mp-cover,.mp-cover-wrap{width:48px;height:48px}' +
-    '.mp-title{font-size:.92rem}.mp-list li{padding:6px 9px;font-size:.85rem}}' +
+    '@media (max-width:640px){#music-player{right:12px;bottom:12px;width:272px;padding:12px}' +
+    '#music-player h2{font-size:.92rem;margin-bottom:8px}.mp-cover,.mp-cover-wrap{width:44px;height:44px}' +
+    '.mp-main{gap:10px}.mp-title{font-size:.92rem}.mp-artist{font-size:.8rem}' +
+    '.mp-controls{gap:6px;margin-top:10px;flex-wrap:wrap}' +
+    '.mp-btn{flex:1;padding:7px 4px;font-size:.8rem}' +
+    '.mp-progress{flex:1 1 100%}.mp-volume{flex:1;width:auto}' +
+    '.mp-list li{padding:6px 9px;font-size:.85rem}}' +
     '.mp-main{display:flex;gap:14px;align-items:center;position:relative}' +
     '.mp-cover-wrap{position:relative;flex-shrink:0;width:64px;height:64px}' +
     '.mp-cover{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#FADCE2;border:3px solid #fff;box-shadow:0 6px 16px rgba(229,138,157,.35)}' +
@@ -64,7 +68,7 @@
     '.mp-info{flex:1;min-width:0}.mp-title{font-weight:700;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '.mp-artist{color:#8C7E82;margin-top:2px;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '.mp-controls{display:flex;gap:8px;align-items:center;margin-top:12px;position:relative}' +
-    '.mp-btn{border:none;background:rgba(255,255,255,.8);color:#C05A74;border-radius:999px;' +
+    '.mp-btn{white-space:nowrap;border:none;background:rgba(255,255,255,.8);color:#C05A74;border-radius:999px;' +
     'padding:7px 13px;cursor:pointer;font:inherit;font-weight:600;font-size:.85rem;box-shadow:0 3px 10px rgba(229,138,157,.22);transition:transform .15s,filter .15s}' +
     '.mp-btn:hover{transform:translateY(-1px);filter:brightness(1.03)}' +
     '.mp-btn:active{transform:scale(.96)}' +
