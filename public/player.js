@@ -35,8 +35,8 @@
   // 播放器样式（粉/薄荷玻璃主题，与 theme.css 色板一致）
   const style = document.createElement('style');
   style.textContent =
-    '#music-player{position:fixed;right:18px;bottom:18px;z-index:1200;width:330px;max-width:calc(100vw - 36px);' +
-    'padding:16px;border-radius:24px;color:#3B3335;font-family:inherit;overflow:hidden;' +
+    '#music-player{position:fixed;right:18px;bottom:18px;z-index:1200;width:300px;max-width:calc(100vw - 24px);' +
+    'padding:14px;border-radius:22px;color:#3B3335;font-family:inherit;overflow:hidden;' +
     'background:linear-gradient(150deg,rgba(250,220,226,.92),rgba(255,255,255,.9) 45%,rgba(212,240,231,.92));' +
     'backdrop-filter:blur(16px);border:1px solid rgba(229,138,157,.55);' +
     'box-shadow:0 18px 44px rgba(229,138,157,.32),inset 0 1px 0 rgba(255,255,255,.8)}' +
@@ -44,7 +44,12 @@
     '#music-player h2{margin:0 0 12px;font-size:1rem;letter-spacing:.5px;display:flex;justify-content:space-between;align-items:center;position:relative}' +
     '.mp-toggle{border:none;background:rgba(255,255,255,.75);color:#C05A74;border-radius:999px;width:28px;height:28px;cursor:pointer;font:inherit;line-height:1;box-shadow:0 2px 8px rgba(229,138,157,.25);transition:transform .2s}' +
     '.mp-toggle:hover{transform:scale(1.12)}' +
+    '#music-player.collapsed{width:auto;padding:8px 12px;border-radius:999px}' +
+    '#music-player.collapsed h2{margin:0;font-size:.9rem;gap:10px}' +
     '#music-player.collapsed .mp-body{display:none}' +
+    '@media (max-width:640px){#music-player{right:12px;bottom:12px;width:264px;padding:12px}' +
+    '#music-player h2{font-size:.92rem;margin-bottom:8px}.mp-cover,.mp-cover-wrap{width:48px;height:48px}' +
+    '.mp-title{font-size:.92rem}.mp-list li{padding:6px 9px;font-size:.85rem}}' +
     '.mp-main{display:flex;gap:14px;align-items:center;position:relative}' +
     '.mp-cover-wrap{position:relative;flex-shrink:0;width:64px;height:64px}' +
     '.mp-cover{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#FADCE2;border:3px solid #fff;box-shadow:0 6px 16px rgba(229,138,157,.35)}' +
@@ -104,7 +109,9 @@
     '</div></div></div>' +
     '<ul class="mp-list"></ul></div>';
   document.body.appendChild(section);
+  if (window.innerWidth < 640) { section.classList.add('collapsed'); }
   const toggleBtn = section.querySelector('.mp-toggle');
+  if (section.classList.contains('collapsed')) toggleBtn.textContent = '+';
   toggleBtn.onclick = () => {
     const collapsed = section.classList.toggle('collapsed');
     toggleBtn.textContent = collapsed ? '+' : '−';
