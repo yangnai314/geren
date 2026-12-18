@@ -24,7 +24,32 @@
       return ['🌡️', ''];
     };
     const [icon, text] = describe(data.code);
-    const place = [data.region, data.city].filter(Boolean).join(' ') || '你那里';
+    // Cloudflare 定位返回英文城市名，常见城市转中文
+    const CITY_CN = {
+      Shanghai: '上海', Beijing: '北京', Guangzhou: '广州', Shenzhen: '深圳',
+      Chengdu: '成都', Chongqing: '重庆', Hangzhou: '杭州', Wuhan: '武汉',
+      "Xi'an": '西安', Nanjing: '南京', Tianjin: '天津', Suzhou: '苏州',
+      Zhengzhou: '郑州', Changsha: '长沙', Dongguan: '东莞', Shenyang: '沈阳',
+      Qingdao: '青岛', Hefei: '合肥', Foshan: '佛山', Kunming: '昆明',
+      Harbin: '哈尔滨', Jinan: '济南', Wenzhou: '温州', Changchun: '长春',
+      Shijiazhuang: '石家庄', Dalian: '大连', Xiamen: '厦门', Fuzhou: '福州',
+      Ningbo: '宁波', Nanning: '南宁', Guiyang: '贵阳', Nanchang: '南昌',
+      Taiyuan: '太原', Lanzhou: '兰州', 'Urumqi': '乌鲁木齐', Hohhot: '呼和浩特',
+      Haikou: '海口', Yinchuan: '银川', Xining: '西宁', Lhasa: '拉萨',
+      Wuxi: '无锡', Zhuhai: '珠海', Zhongshan: '中山', Huizhou: '惠州',
+      Shantou: '汕头', Nantong: '南通', Xuzhou: '徐州', Yangzhou: '扬州',
+      Changzhou: '常州', Shaoxing: '绍兴', Jiaxing: '嘉兴', Jinhua: '金华',
+      Taizhou: '台州', Quanzhou: '泉州', Yantai: '烟台', Weihai: '威海',
+      Luoyang: '洛阳', Kaifeng: '开封', Tangshan: '唐山', Baoding: '保定',
+      Handan: '邯郸', Qinhuangdao: '秦皇岛', Baotou: '包头', Anshan: '鞍山',
+      Jilin: '吉林', Daqing: '大庆', Qiqihar: '齐齐哈尔', Mudanjiang: '牡丹江',
+      Yichang: '宜昌', Xiangyang: '襄阳', Zhuzhou: '株洲', Xiangtan: '湘潭',
+      Guilin: '桂林', Liuzhou: '柳州', Sanya: '三亚', Mianyang: '绵阳',
+      Leshan: '乐山', Zunyi: '遵义', Qujing: '曲靖', Dali: '大理',
+      'Hong Kong': '香港', Macau: '澳门', Taipei: '台北', Kaohsiung: '高雄',
+      Taichung: '台中', Tainan: '台南',
+    };
+    const place = CITY_CN[data.city] || data.city || '你那里';
     pill.textContent =
       icon + ' ' + place + ' ' + text + ' ' + Math.round(data.temp) + '°C' +
       (typeof data.min === 'number' && typeof data.max === 'number'
