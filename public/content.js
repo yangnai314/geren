@@ -1,1 +1,141 @@
-(async()=>{try{const c=await(await fetch('/api/content')).json();const set=(s,v)=>{const e=document.querySelector(s);if(e&&v)e.textContent=v;};set('h1',c.heroTitle);set('.hero-role',c.heroSubtitle);set('.hero-desc',c.heroTagline);set('.intro-text',c.aboutIntro);const info=c.info||{};const vals=[info.name,info.gender,null,info.zodiac,info.birthDate,info.location,info.online];document.querySelectorAll('.info-row').forEach((r,i)=>{if(vals[i]){const v=r.querySelector('.info-value');if(v)v.textContent=vals[i];}});const parse=s=>{const a=(s.account||'').trim();const parts=a.split(/\s+/);const id=parts.length>1?parts[parts.length-1]:a;let name=s.name||parts.slice(0,-1).join(' ')||a;if(a.startsWith('@')&&!name.startsWith('@'))name='@'+name;return{name,id};};const cards=[...document.querySelectorAll('.social-card')];cards.forEach(card=>{const h=card.querySelector('h3');if(!h)return;const s=(c.socials||[]).find(x=>x.platform===h.textContent.trim());if(!s){card.style.display='none';return;}const a=card.querySelector('.account');if(a)a.textContent=parse(s).name;card.dataset.account=s.account;if(s.qr)card.dataset.qr='/images/'+s.qr;});const dy=(c.socials||[]).filter(s=>s.platform==='抖音');document.querySelectorAll('.account-entry').forEach((en,i)=>{const s=dy[i];if(!s)return;const p=parse(s);en.dataset.name=p.name;en.dataset.id=p.id;if(s.qr)en.dataset.qr='/images/'+s.qr;const n=en.querySelector('.ae-name');if(n)n.textContent=p.name;const m=en.querySelector('.ae-meta');if(m)m.textContent='抖音号 · '+p.id;});document.addEventListener('click',()=>{setTimeout(()=>{const tip=document.getElementById('qrTip');if(!tip)return;let html=tip.innerHTML;dy.forEach(s=>{const p=parse(s);html=html.split('29163932218').join(p.id).split('boqi69').join(p.id);});if(html!==tip.innerHTML)tip.innerHTML=html;},60);},true);const grid=document.querySelector('.social-grid');if(grid&&cards.length)(c.socials||[]).forEach(s=>{if(cards.some(card=>card.querySelector('h3')&&card.querySelector('h3').textContent.trim()===s.platform))return;const card=cards[cards.length-1].cloneNode(true);card.style.display='';card.removeAttribute('id');card.querySelector('h3').textContent=s.platform;const a=card.querySelector('.account');if(a)a.textContent=parse(s).name;const img=card.querySelector('img');if(img&&s.icon)img.src='/images/'+s.icon;card.onclick=()=>{if(s.link)window.open(s.link,'_blank');else if(s.qr)window.open('/images/'+s.qr,'_blank');};grid.appendChild(card);});}catch(e){console.warn('content load failed',e);}})();
+// ============================================================
+// content.js —— 主页动态内容加载
+//
+// 作用：从 /api/content 读取在 /admin「内容管理」里保存的
+//       内容 JSON，并套用到主页对应位置。
+// 失败时静默保留 index.html 里的静态内容（fallback）。
+// ============================================================
+
+(async () => {
+  try {
+    // 读取后台保存的内容（无保存时接口返回默认内容）
+    const content = await (await fetch('/api/content')).json();
+
+    // 小工具：按选择器设置文字（元素不存在或值为空时跳过）
+    const setText = (selector, value) => {
+      const element = document.querySelector(selector);
+      if (element && value) element.textContent = value;
+    };
+
+    // ---- 主页文字 ------------------------------------------------
+    setText('h1', content.heroTitle);          // 主标题
+    setText('.hero-role', content.heroSubtitle); // 副标题
+    setText('.hero-desc', content.heroTagline);  // 标语
+    setText('.intro-text', content.aboutIntro);  // 关于我介绍
+
+    // ---- 个人信息 ------------------------------------------------
+    // 页面顺序：姓名 / 性别 / 年龄（自动计算，不覆盖）/
+    //           星座 / 出生日期 / 所在地 / 在线时间
+    const info = content.info || {};
+    const infoValues = [
+      info.name,
+      info.gender,
+      null, // 年龄由主页脚本按出生日期自动计算
+      info.zodiac,
+      info.birthDate,
+      info.location,
+      info.online,
+    ];
+    document.querySelectorAll('.info-row').forEach((row, index) => {
+      if (!infoValues[index]) return;
+      const valueElement = row.querySelector('.info-value');
+      if (valueElement) valueElement.textContent = infoValues[index];
+    });
+
+    // ---- 社交账号 ------------------------------------------------
+    // 账号字段格式示例：「@YangNai 29163932218」
+    // 解析为名称（@YangNai）与 ID（29163932218）两部分：
+    // 名称行只显示名称，ID 只出现在 meta 行 / 弹窗提示里。
+    const parseAccount = (social) => {
+      const account = (social.account || '').trim();
+      const parts = account.split(/\s+/);
+      const id = parts.length > 1 ? parts[parts.length - 1] : account;
+      let name = social.name || parts.slice(0, -1).join(' ') || account;
+      // 账号以 @ 开头时，名称也补上 @（如 YangNai -> @YangNai）
+      if (account.startsWith('@') && !name.startsWith('@')) name = '@' + name;
+      return { name, id };
+    };
+
+    const socials = content.socials || [];
+    const cards = [...document.querySelectorAll('.social-card')];
+
+    // 已有卡片：按平台名匹配，更新名称行；后台删掉的平台则隐藏
+    cards.forEach((card) => {
+      const heading = card.querySelector('h3');
+      if (!heading) return;
+      const social = socials.find((s) => s.platform === heading.textContent.trim());
+      if (!social) {
+        card.style.display = 'none';
+        return;
+      }
+      const accountElement = card.querySelector('.account');
+      if (accountElement) accountElement.textContent = parseAccount(social).name;
+      card.dataset.account = social.account;
+      if (social.qr) card.dataset.qr = '/images/' + social.qr;
+    });
+
+    // 抖音子账号列表：名称 / 抖音号 / 二维码分别更新
+    const douyinAccounts = socials.filter((s) => s.platform === '抖音');
+    document.querySelectorAll('.account-entry').forEach((entry, index) => {
+      const social = douyinAccounts[index];
+      if (!social) return;
+      const { name, id } = parseAccount(social);
+      entry.dataset.name = name;
+      entry.dataset.id = id;
+      if (social.qr) entry.dataset.qr = '/images/' + social.qr;
+      const nameElement = entry.querySelector('.ae-name');
+      if (nameElement) nameElement.textContent = name;
+      const metaElement = entry.querySelector('.ae-meta');
+      if (metaElement) metaElement.textContent = '抖音号 · ' + id;
+    });
+
+    // 二维码弹窗提示里的旧抖音号，打开弹窗后替换为当前 ID
+    // 注意：不要用 MutationObserver 改 innerHTML，会触发死循环卡死页面。
+    document.addEventListener(
+      'click',
+      () => {
+        setTimeout(() => {
+          const tip = document.getElementById('qrTip');
+          if (!tip) return;
+          let html = tip.innerHTML;
+          douyinAccounts.forEach((social) => {
+            const { id } = parseAccount(social);
+            html = html.split('29163932218').join(id).split('boqi69').join(id);
+          });
+          if (html !== tip.innerHTML) tip.innerHTML = html;
+        }, 60);
+      },
+      true,
+    );
+
+    // 后台新增的平台：克隆最后一张卡片生成新卡片
+    const grid = document.querySelector('.social-grid');
+    if (grid && cards.length) {
+      socials.forEach((social) => {
+        const exists = cards.some(
+          (card) =>
+            card.querySelector('h3') &&
+            card.querySelector('h3').textContent.trim() === social.platform,
+        );
+        if (exists) return;
+
+        const card = cards[cards.length - 1].cloneNode(true);
+        card.style.display = '';
+        card.removeAttribute('id');
+        card.querySelector('h3').textContent = social.platform;
+        const accountElement = card.querySelector('.account');
+        if (accountElement) accountElement.textContent = parseAccount(social).name;
+        const icon = card.querySelector('img');
+        if (icon && social.icon) icon.src = '/images/' + social.icon;
+        card.onclick = () => {
+          if (social.link) window.open(social.link, '_blank');
+          else if (social.qr) window.open('/images/' + social.qr, '_blank');
+        };
+        grid.appendChild(card);
+      });
+    }
+  } catch (error) {
+    // 内容接口失败时保留静态内容，不影响主页显示
+    console.warn('content load failed', error);
+  }
+})();
