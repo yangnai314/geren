@@ -35,7 +35,7 @@
   // 播放器样式（粉/薄荷玻璃主题，与 theme.css 色板一致）
   const style = document.createElement('style');
   style.textContent =
-    '#music-player{position:fixed;right:18px;bottom:18px;z-index:1200;width:308px;max-width:calc(100vw - 36px);' +
+    '#music-player{position:fixed;right:18px;bottom:18px;z-index:1200;width:330px;max-width:calc(100vw - 36px);' +
     'padding:16px;border-radius:24px;color:#3B3335;font-family:inherit;overflow:hidden;' +
     'background:linear-gradient(150deg,rgba(250,220,226,.92),rgba(255,255,255,.9) 45%,rgba(212,240,231,.92));' +
     'backdrop-filter:blur(16px);border:1px solid rgba(229,138,157,.55);' +
@@ -64,15 +64,15 @@
     '.mp-btn:hover{transform:translateY(-1px);filter:brightness(1.03)}' +
     '.mp-btn:active{transform:scale(.96)}' +
     '.mp-play{background:linear-gradient(135deg,#E58A9D,#F2A7B8);color:#fff;flex:1}' +
-    '.mp-range{-webkit-appearance:none;appearance:none;height:6px;border-radius:999px;outline:none;cursor:pointer;' +
+    '.mp-range{-webkit-appearance:none;appearance:none;height:10px;border-radius:999px;outline:none;cursor:pointer;' +
     'background:linear-gradient(90deg,var(--mp-fill,#E58A9D) var(--mp-pct,0%),rgba(255,255,255,.85) var(--mp-pct,0%));' +
     'box-shadow:inset 0 1px 3px rgba(59,51,53,.15)}' +
-    '.mp-range::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;' +
+    '.mp-range::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;' +
     'border:2px solid var(--mp-fill,#E58A9D);box-shadow:0 2px 8px rgba(229,138,157,.45);transition:transform .15s}' +
     '.mp-range::-webkit-slider-thumb:hover{transform:scale(1.2)}' +
-    '.mp-range::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--mp-fill,#E58A9D);box-shadow:0 2px 8px rgba(229,138,157,.45)}' +
+    '.mp-range::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--mp-fill,#E58A9D);box-shadow:0 2px 8px rgba(229,138,157,.45)}' +
     '.mp-progress{flex:1;min-width:0;--mp-fill:#E58A9D}' +
-    '.mp-volume{width:58px;--mp-fill:#5EA897;--mp-pct:80%}' +
+    '.mp-volume{width:84px;--mp-fill:#5EA897;--mp-pct:80%}' +
     '.mp-time{color:#8C7E82;font-size:.78rem;white-space:nowrap;font-variant-numeric:tabular-nums}' +
     '.mp-list{margin:12px 0 0;padding:0;list-style:none;max-height:132px;overflow-y:auto;position:relative}' +
     '.mp-list li{padding:8px 11px;border-radius:12px;cursor:pointer;color:#8C7E82;font-size:.9rem;transition:background .15s}' +
