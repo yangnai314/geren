@@ -174,7 +174,34 @@
       }
     });
 
-    const card = document.getElementById('douyinCard');
+    // 二维码弹窗下方显示账号数据（粉丝 / 关注 / 获赞 / 作品）
+        document.addEventListener('click', (event) => {
+          const tip = document.getElementById('qrTip');
+          if (!tip) return;
+          let stats = document.getElementById('qrStats');
+          if (!stats) {
+            stats = document.createElement('div');
+            stats.id = 'qrStats';
+            stats.style.cssText = 'margin-top:10px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;color:#5b6b62;font-size:.9rem';
+            tip.after(stats);
+          }
+          const entry = event.target.closest('.account-entry');
+          const account = entry && accounts.find(
+            (a) =>
+              (a.uniqueId && entry.dataset.id === a.uniqueId) ||
+              (a.nickname && (entry.dataset.name || '').includes(a.nickname)),
+          );
+          if (!account) { stats.style.display = 'none'; return; }
+          const item = (label, value) =>
+            '<span><strong style="color:#2f7d63">' + formatCount(Number(value) || 0) + '</strong> ' + label + '</span>';
+          stats.innerHTML =
+            item('粉丝', account.followers) +
+            item('关注', account.following) +
+            item('获赞', account.totalFavorited) +
+            item('作品', account.awemeCount);
+          stats.style.display = 'flex';
+        });
+        const card = document.getElementById('douyinCard');
     if (card && !card.querySelector('.fans-line')) {
       const total = accounts.reduce((sum, a) => sum + a.followers, 0);
       const line = document.createElement('div');
