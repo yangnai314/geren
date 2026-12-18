@@ -233,7 +233,7 @@
         item('粉丝', data.follower) +
         item('关注', data.following) +
         item('投稿', data.video) +
-        item('图文', data.opus);
+        item('专栏', data.opus);
       stats.style.display = 'grid';
     });
   } catch (error) {
