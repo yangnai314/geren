@@ -22,6 +22,14 @@
     const events = (data.data || []).slice(0, 12);
     if (!events.length) throw new Error('no events');
 
+    // 接口按它服务器的日期返回（可能比北京时间晚几小时更新），
+    // 标题日期以数据本身的月日为准，避免日期和内容对不上。
+    const firstMatch = String(events[0]).match(/年(\d{1,2})月(\d{1,2})日/);
+    if (dateElement && firstMatch) {
+      dateElement.textContent =
+        now.getFullYear() + '年' + firstMatch[1] + '月' + firstMatch[2] + '日';
+    }
+
     list.innerHTML = '';
     events.forEach((line) => {
       // 每条格式：「1978年12月18日 中共十一届三中全会召开」
