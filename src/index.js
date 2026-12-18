@@ -200,7 +200,7 @@ const ADMIN_PAGE = `<!DOCTYPE html>
         <h2>内容管理</h2>
         <div id="cform"></div>
         <h3>社交账号</h3>
-        <div id="socials"></div>
+        <div id="socials"></div><h3>音乐歌单（网易云歌曲 ID，每行一个）</h3><label>歌曲 ID 列表<textarea id="musicIds" rows="4" placeholder="3442211596"></textarea></label>
         <div class="row">
           <button id="addSoc" type="button">＋ 添加账号</button>
           <button id="saveCon" type="button">保存内容</button>
