@@ -201,16 +201,6 @@
             item('作品', account.awemeCount);
           stats.style.display = 'flex';
         });
-        const card = document.getElementById('douyinCard');
-    if (card && !card.querySelector('.fans-line')) {
-      const total = accounts.reduce((sum, a) => sum + a.followers, 0);
-      const line = document.createElement('div');
-      line.className = 'account fans-line';
-      line.textContent = '粉丝 ' + formatCount(total);
-      const accountElement = card.querySelector('.account');
-      if (accountElement) accountElement.after(line);
-      else card.appendChild(line);
-    }
   } catch (error) {
     console.warn('douyin fans load failed', error);
   }
