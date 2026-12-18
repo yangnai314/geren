@@ -581,7 +581,9 @@
       qrSub.textContent = '扫一扫，关注我';
       qrImg.src = '/images/kuaishou-qr.png';
       qrTip.innerHTML = '快手号：<strong>4569120470</strong>';
-      qrExtra.style.display = 'none';
+      qrExtra.href = 'https://www.kuaishou.com/search/video?searchKey=4569120470';
+      qrExtra.textContent = '去快手找我 ↗';
+      qrExtra.style.display = 'inline-block';
       openQR();
     }
     kuaishouCard.addEventListener('click', showKuaishouQR);
@@ -597,7 +599,9 @@
       qrSub.textContent = '扫一扫，在小红书找到我';
       qrImg.src = '/images/xiaohongshu-qr.png';
       qrTip.innerHTML = '小红书号：<strong>95654841072</strong>';
-      qrExtra.style.display = 'none';
+      qrExtra.href = 'https://www.xiaohongshu.com/search_result?keyword=95654841072';
+      qrExtra.textContent = '去小红书找我 ↗';
+      qrExtra.style.display = 'inline-block';
       openQR();
     }
     xhsCard.addEventListener('click', showXhsQR);
