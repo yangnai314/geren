@@ -126,9 +126,9 @@
       song.fetched = true;
       try {
         const data = await (await fetch(
-          '/api/ncm/song?id=' + song.id
+          'https://api.injahow.cn/meting/?server=netease&type=song&id=' + song.id
         )).json();
-        let info = Array.isArray(data) ? data[0] : data; if (!info || !info.url) { try { const md = await (await fetch('https://api.injahow.cn/meting/?server=netease&type=song&id=' + song.id)).json(); const mi = Array.isArray(md) ? md[0] : md; if (mi && mi.url) info = Object.assign({}, info, mi); } catch (e) {} }
+        const info = Array.isArray(data) ? data[0] : data;
         if (info) {
           if (info.name) song.name = info.name;
           if (info.artist) song.artist = info.artist;
