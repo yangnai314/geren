@@ -68,7 +68,7 @@
     '.mp-info{flex:1;min-width:0}.mp-title{font-weight:700;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '.mp-artist{color:#8C7E82;margin-top:2px;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '.mp-controls{display:flex;gap:8px;align-items:center;margin-top:12px;position:relative}' +
-    '.mp-btn{white-space:nowrap;border:none;background:rgba(255,255,255,.8);color:#C05A74;border-radius:999px;' +
+    '.mp-btn{flex:1;white-space:nowrap;border:none;background:rgba(255,255,255,.8);color:#C05A74;border-radius:999px;' +
     'padding:7px 13px;cursor:pointer;font:inherit;font-weight:600;font-size:.85rem;box-shadow:0 3px 10px rgba(229,138,157,.22);transition:transform .15s,filter .15s}' +
     '.mp-btn:hover{transform:translateY(-1px);filter:brightness(1.03)}' +
     '.mp-btn:active{transform:scale(.96)}' +
@@ -84,7 +84,7 @@
     '.mp-volume{width:84px;--mp-fill:#5EA897;--mp-pct:80%}' +
     '.mp-time{color:#8C7E82;font-size:.78rem;white-space:nowrap;font-variant-numeric:tabular-nums}' +
     '.mp-list{margin:12px 0 0;padding:0;list-style:none;max-height:132px;overflow-y:auto;position:relative}' +
-    '.mp-list li{padding:8px 11px;border-radius:12px;cursor:pointer;color:#8C7E82;font-size:.9rem;transition:background .15s}' +
+    '.mp-list li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px 11px;border-radius:12px;cursor:pointer;color:#8C7E82;font-size:.9rem;transition:background .15s}' +
     '.mp-list li:hover{background:rgba(255,255,255,.7)}' +
     '.mp-list li.on{background:linear-gradient(90deg,rgba(212,240,231,.95),rgba(250,220,226,.95));color:#3B3335;font-weight:600}' +
     '.mp-list li.on::before{content:"♪ "}' +
@@ -99,7 +99,7 @@
     '<div class="mp-body"><div class="mp-main">' +
     '<div class="mp-cover-wrap"><img class="mp-cover" alt="专辑封面">' +
     '<span class="mp-eq" aria-hidden="true"><i></i><i></i><i></i></span></div>' +
-    '<div class="mp-info"><div class="mp-title"></div><div class="mp-artist"></div>' +
+    '<div class="mp-info"><div class="mp-title"></div><div class="mp-artist"></div></div></div>' +
     '<div class="mp-controls">' +
     '<button class="mp-btn mp-prev" type="button">⏮ 上一首</button>' +
     '<button class="mp-btn mp-play" type="button">▶ 播放</button>' +
@@ -110,7 +110,7 @@
     '<span class="mp-time">0:00 / 0:00</span>' +
     '<span aria-hidden="true">🔊</span>' +
     '<input class="mp-volume mp-range" type="range" min="0" max="100" value="80" aria-label="音量">' +
-    '</div></div></div>' +
+    '</div>' +
     '<ul class="mp-list"></ul></div>';
   document.body.appendChild(section);
   if (window.innerWidth < 640) { section.classList.add('collapsed'); }
