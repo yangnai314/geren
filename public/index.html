@@ -566,7 +566,7 @@
 
     // Bilibili QR
     const biliCard = document.getElementById('biliCard');
-    function showBiliQR() {
+    function showBiliQR() { setTimeout(()=>{qrExtra.href='https://space.bilibili.com/255620838';qrExtra.textContent='打开哔哩哔哩主页 ↗';qrExtra.style.display='inline-block';},0);
       qrIcon.textContent = '📺';
       qrIcon.style.background = 'linear-gradient(135deg,#fb7299,#ffb3c8)';
       qrIcon.style.boxShadow = '0 8px 20px rgba(251,114,153,0.3)';
