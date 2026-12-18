@@ -174,6 +174,32 @@
     }
   }
 
+
+  // 开局把所有歌曲的名字/歌手/封面都补全，避免歌单里显示「歌曲 ID」
+  songs.forEach(async (song) => {
+    if (song.fetched || song.id.endsWith('.mp3')) return;
+    song.fetched = true;
+    try {
+      const data = await (await fetch(
+        'https://api.injahow.cn/meting/?server=netease&type=song&id=' + song.id
+      )).json();
+      const info = Array.isArray(data) ? data[0] : data;
+      if (!info) return;
+      if (info.name) song.name = info.name;
+      if (info.artist) song.artist = info.artist;
+      if (info.pic) song.cover = info.pic;
+      if (info.url) song.url = info.url;
+      if (songs[index] === song && audio.paused && audio.currentTime === 0) {
+        titleEl.textContent = song.name;
+        artistEl.textContent = song.artist;
+        coverEl.src = song.cover;
+        coverEl.style.visibility = song.cover ? 'visible' : 'hidden';
+        audio.src = song.url;
+      }
+      renderList();
+    } catch (error) { /* 补全失败保留占位名，点播时再试 */ }
+  });
+
   // 控制按钮
   playBtn.onclick = () => {
     if (audio.paused) audio.play().catch(() => {});
