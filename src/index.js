@@ -6,8 +6,9 @@
 //   2. /api/login       登录 / 登出（cookie 会话）
 //   3. /api/images      图片列表 / 上传 / 删除（存 R2）
 //   4. /api/content     内容 JSON 读取（公开）/ 保存（需登录，存 R2）
-//   5. /images/*        优先读 R2，没有时 fallback 到静态 /assets/*
-//   6. 其他路径          交给静态资产（public/ 目录）
+//   5. /api/douyin      抖音粉丝数（按 secUid 抓取，R2 缓存 1 小时）
+//   6. /images/*        优先读 R2，没有时 fallback 到静态 /assets/*
+//   7. 其他路径          交给静态资产（public/ 目录）
 //
 // 绑定（见 wrangler.jsonc）：
 //   ASSETS  静态资产；IMAGES  R2 bucket yangnai-images
@@ -65,7 +66,7 @@ const DEFAULT_CONTENT = {
   socials: [
     { platform: '小红书', name: 'YangNai', account: 'YangNai', link: '', qr: 'xiaohongshu-qr.png', icon: 'icons/xiaohongshu.svg' },
     { platform: '抖音', name: 'YangNai', account: '@YangNai 29163932218', link: '', qr: 'douyin-qr-yangnai.png', icon: 'icons/douyin.svg' },
-    { platform: '抖音', name: '博奇', account: '@博奇 boqi69', link: '', qr: 'douyin-qr-boqi.png', icon: 'icons/douyin.svg' },
+    { platform: '抖音', name: '博奇', account: '@博奇 boqi69', link: '', qr: 'douyin-qr-boqi.png', icon: 'icons/douyin.svg', secUid: 'MS4wLjABAAAAgmJi2GgTnYSq03PhkV26MtHNQqkyjovLBYTvwggikZc', followers: '' },
     { platform: '哔哩哔哩', name: 'Yang-Nai', account: 'Yang-Nai', link: 'https://space.bilibili.com/255620838', qr: 'bili-qr.png', icon: 'icons/bilibili.svg' },
     { platform: '快手', name: '博奇', account: '博奇', link: '', qr: 'kuaishou-qr.png', icon: 'icons/kuaishou.svg' },
     { platform: 'QQ', name: '3536255242', account: '3536255242', link: 'https://user.qzone.qq.com/3536255242', qr: 'qq-qr.png', icon: 'icons/qq.svg' },
@@ -295,6 +296,7 @@ function renderSocials() {
     '<input data-i="' + i + '" data-k="link" placeholder="主页链接" value="' + (s.link || '') + '">' +
     '<input data-i="' + i + '" data-k="qr" placeholder="二维码图片" value="' + (s.qr || '') + '">' +
     '<input data-i="' + i + '" data-k="icon" placeholder="图标" value="' + (s.icon || '') + '">' +
+        '<input data-i="' + i + '" data-k="secUid" placeholder="抖音 sec_uid（自动抓粉丝，可留空）" value="' + (s.secUid || '') + '" style="min-width:260px">' +
     '<button class="del" type="button" onclick="rmSoc(' + i + ')">删除</button></div>'
   ).join('');
 }
@@ -416,6 +418,67 @@ export default {
       });
     }
 
+    // 抖音粉丝数：按内容里抖音账号的 secUid 抓取，R2 缓存 1 小时
+    // 抓取失败时返回上次缓存；从未成功则 followers 为空，前端不显示
+    if (path === '/api/douyin' && request.method === 'GET') {
+      const content = await getContent(env);
+      const accounts = (content.socials || []).filter(
+        (s) => s.platform === '抖音' && s.secUid,
+      );
+      const result = [];
+      for (const account of accounts) {
+        const cacheKey = 'douyin-cache-' + account.secUid + '.json';
+        let cached = null;
+        try {
+          const object = await env.IMAGES.get(cacheKey);
+          if (object) cached = await object.json();
+        } catch (error) {}
+        const fresh =
+          cached && Date.now() - (cached.updatedAt || 0) < 3600 * 1000;
+        if (!fresh) {
+          try {
+            const response = await fetch(
+              'https://www.iesdouyin.com/web/api/v2/user/info/?sec_uid=' +
+                encodeURIComponent(account.secUid),
+              {
+                headers: {
+                  'user-agent':
+                    'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15',
+                  'accept-language': 'zh-CN',
+                },
+              },
+            );
+            const data = await response.json();
+            const info = data && data.user_info;
+            const followers =
+              info &&
+              (info.mplatform_followers_count ?? info.follower_count);
+            if (typeof followers === 'number') {
+              cached = {
+                secUid: account.secUid,
+                nickname: info.nickname || account.name,
+                uniqueId: info.unique_id || '',
+                followers,
+                following: info.following_count ?? null,
+                totalFavorited: info.total_favorited || '',
+                awemeCount: info.aweme_count ?? null,
+                updatedAt: Date.now(),
+              };
+              await env.IMAGES.put(cacheKey, JSON.stringify(cached), {
+                httpMetadata: { contentType: 'application/json' },
+              });
+            }
+          } catch (error) {
+            // 抓取失败保留旧缓存
+          }
+        }
+        result.push(
+          cached || { secUid: account.secUid, name: account.name, followers: null },
+        );
+      }
+      return jsonResponse({ accounts: result });
+    }
+
     // 内容 JSON：GET 公开（主页读取），POST 需登录（后台保存到 R2）
     if (path === '/api/content') {
       if (request.method === 'GET') {
@@ -446,7 +509,7 @@ export default {
       if (request.method === 'GET') {
         const list = await env.IMAGES.list();
         const managed = new Set(
-          list.objects.map((o) => o.key).filter((key) => key !== 'content.json' && key !== 'ncm-cookie.txt' && !key.startsWith('music/')),
+          list.objects.map((o) => o.key).filter((key) => key !== 'content.json' && key !== 'ncm-cookie.txt' && !key.startsWith('music/') && !key.startsWith('douyin-cache-')),
         );
         const keys = [...new Set([...STATIC_IMAGES, ...managed])];
         return jsonResponse({
