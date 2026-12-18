@@ -5,10 +5,9 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/admin", "/api/*", "/images/*"]
   },
-  "r2_buckets": [
-    { "binding": "IMAGES", "bucket_name": "yangnai-images" }
-  ],
+  "r2_buckets": [{ "binding": "IMAGES", "bucket_name": "yangnai-images" }],
   "observability": { "enabled": true }
 }
