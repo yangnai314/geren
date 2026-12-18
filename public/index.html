@@ -688,5 +688,5 @@ var links={'Instagram':'https://instagram.com/yangnai554','Threads':'https://thr
 document.querySelectorAll('h3').forEach(function(t){var u=links[t.textContent.trim()];if(!u)return;var card=t.closest('button');if(!card||card.dataset.linked)return;card.dataset.linked='1';var a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener noreferrer';a.textContent='打开主页 ↗';a.style.cssText='display:block;text-align:center;padding:6px;font-size:.9rem;color:#b3124f;font-weight:600';card.after(a);});
 })();
 </script>
-</body>
+<script src="/content.js" defer></script></body>
 </html>
