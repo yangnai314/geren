@@ -205,3 +205,38 @@
     console.warn('douyin fans load failed', error);
   }
 })();
+
+// B站账号数据：点开 B站二维码时在弹窗下方显示
+(async () => {
+  try {
+    const data = await (await fetch('/api/bilibili')).json();
+    if (typeof data.follower !== 'number') return;
+    const formatCount = (n) => {
+      if (n >= 1e8) return (n / 1e8).toFixed(1).replace(/\.0$/, '') + '亿';
+      if (n >= 1e4) return (n / 1e4).toFixed(1).replace(/\.0$/, '') + '万';
+      return String(n);
+    };
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('#biliCard')) return;
+      const tip = document.getElementById('qrTip');
+      if (!tip) return;
+      let stats = document.getElementById('qrStats');
+      if (!stats) {
+        stats = document.createElement('div');
+        stats.id = 'qrStats';
+        stats.style.cssText = 'margin-top:10px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;color:#5b6b62;font-size:.9rem';
+        tip.after(stats);
+      }
+      const item = (label, value) =>
+        '<span><strong style="color:#fb7299">' + formatCount(Number(value) || 0) + '</strong> ' + label + '</span>';
+      stats.innerHTML =
+        item('粉丝', data.follower) +
+        item('关注', data.following) +
+        item('投稿', data.video) +
+        item('图文', data.opus);
+      stats.style.display = 'flex';
+    });
+  } catch (error) {
+    console.warn('bilibili stats load failed', error);
+  }
+})();
