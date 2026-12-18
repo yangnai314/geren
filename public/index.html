@@ -449,7 +449,39 @@
     </div>
   </div>
 
-  <!-- ============ 历史上的今天 ============ -->
+    <!-- ============ 留言板 ============ -->
+    <section class="section guest-section" id="guestbook">
+      <div class="container">
+        <h2 class="section-title dot-title hand">留言板</h2>
+        <p class="section-subtitle">路过的话，留句话再走吧 ✿</p>
+        <form id="guestForm" class="guest-form">
+          <input id="guestName" maxlength="20" placeholder="你的名字（不填就是路人）">
+          <textarea id="guestMessage" maxlength="300" rows="3" placeholder="想对阳奈说什么？"></textarea>
+          <div class="guest-form-row">
+            <span id="guestStatus"></span>
+            <button type="submit">发表留言</button>
+          </div>
+        </form>
+        <div id="guestList" class="guest-list">加载中…</div>
+      </div>
+    </section>
+    <style>
+      .guest-form{display:flex;flex-direction:column;gap:10px;max-width:640px;margin:0 auto 22px;background:rgba(255,255,255,.65);border:1px solid rgba(229,138,157,.35);border-radius:18px;padding:16px;backdrop-filter:blur(8px)}
+      .guest-form input,.guest-form textarea{border:1px solid rgba(229,138,157,.4);border-radius:12px;padding:10px 14px;font:inherit;background:rgba(255,255,255,.85);color:#3B3335;resize:vertical}
+      .guest-form input:focus,.guest-form textarea:focus{outline:2px solid rgba(126,196,177,.6)}
+      .guest-form-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+      .guest-form-row span{font-size:.85rem;color:#8C7E82}
+      .guest-form button{border:none;cursor:pointer;font:inherit;font-weight:700;color:#fff;background:linear-gradient(135deg,#E58A9D,#7EC4B1);padding:9px 22px;border-radius:999px}
+      .guest-list{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+      .guest-item{background:rgba(255,255,255,.65);border:1px solid rgba(126,196,177,.35);border-radius:16px;padding:12px 16px;backdrop-filter:blur(8px)}
+      .guest-head{display:flex;justify-content:space-between;gap:12px;margin-bottom:4px}
+      .guest-head strong{color:#c45b74}
+      .guest-head span{font-size:.8rem;color:#8C7E82;white-space:nowrap}
+      .guest-item p{margin:0;color:#3B3335;word-break:break-word;white-space:pre-wrap}
+      .guest-empty{text-align:center;color:#8C7E82}
+    </style>
+
+<!-- ============ 历史上的今天 ============ -->
   <section class="section history-section" id="history">
     <div class="container">
       <h2 class="section-title dot-title hand">历史上的今天</h2>
