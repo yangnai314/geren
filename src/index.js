@@ -281,7 +281,7 @@ async function loadContent() {
     '<h3>个人信息</h3>' +
     INFO_FIELDS.map((f) => '<label>' + f[1] + '<input id="ci_' + f[0] + '"></label>').join('');
   TEXT_FIELDS.forEach((f) => { $('cf_' + f[0]).value = CONTENT[f[0]] || ''; });
-  INFO_FIELDS.forEach((f) => { $('ci_' + f[0]).value = (CONTENT.info || {})[f[0]] || ''; });
+  INFO_FIELDS.forEach((f) => { $('ci_' + f[0]).value = (CONTENT.info || {})[f[0]] || ''; }); $('musicIds').value = (CONTENT.musicIds || ['3442211596','2097486090']).join(String.fromCharCode(10));
   renderSocials();
 }
 
@@ -324,7 +324,7 @@ $('saveCon').onclick = async () => {
   TEXT_FIELDS.forEach((f) => { CONTENT[f[0]] = $('cf_' + f[0]).value; });
   CONTENT.info = CONTENT.info || {};
   INFO_FIELDS.forEach((f) => { CONTENT.info[f[0]] = $('ci_' + f[0]).value; });
-  const response = await fetch('/api/content', {
+  CONTENT.musicIds = $('musicIds').value.split(/[^0-9]+/).filter(Boolean); const response = await fetch('/api/content', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(CONTENT),
