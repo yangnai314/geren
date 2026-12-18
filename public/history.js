@@ -1,8 +1,8 @@
 // ============================================================
 // history.js —— 历史上的今天
 //
-// 数据来源：维基百科「历史上的今天」公开接口（中文），
-// 按访客本地日期取当天事件，显示在主页 #history 区块。
+// 数据来源：国内公开接口 xxapi（v2.xxapi.cn），国内可直接访问，
+// 按服务器当天日期返回历史事件，显示在主页 #history 区块。
 // 接口失败时显示提示，不影响主页其他内容。
 // ============================================================
 (async () => {
@@ -11,31 +11,28 @@
   if (!list) return;
 
   const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
   if (dateElement) {
     dateElement.textContent =
       now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日';
   }
 
   try {
-    const response = await fetch(
-      'https://zh.wikipedia.org/api/rest_v1/feed/onthisday/events/' + month + '/' + day,
-      { headers: { accept: 'application/json' } },
-    );
+    const response = await fetch('https://v2.xxapi.cn/api/history');
     const data = await response.json();
-    const events = (data.events || []).slice(0, 12);
+    const events = (data.data || []).slice(0, 12);
     if (!events.length) throw new Error('no events');
 
     list.innerHTML = '';
-    events.forEach((event) => {
+    events.forEach((line) => {
+      // 每条格式：「1978年12月18日 中共十一届三中全会召开」
+      const match = String(line).match(/^(\d{4})年\d{1,2}月\d{1,2}日\s*(.*)$/);
       const item = document.createElement('li');
       item.className = 'history-item';
       const year = document.createElement('span');
       year.className = 'history-year';
-      year.textContent = event.year ? event.year + '年' : '';
+      year.textContent = match ? match[1] + '年' : '';
       const text = document.createElement('span');
-      text.textContent = event.text || '';
+      text.textContent = match ? match[2] : String(line);
       item.append(year, text);
       list.appendChild(item);
     });
