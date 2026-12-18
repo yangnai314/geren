@@ -422,9 +422,19 @@ export default {
     // 抓取失败时返回上次缓存；从未成功则 followers 为空，前端不显示
     if (path === '/api/douyin' && request.method === 'GET') {
       const content = await getContent(env);
-      const accounts = (content.socials || []).filter(
+      const defaults = DEFAULT_CONTENT.socials.filter(
         (s) => s.platform === '抖音' && s.secUid,
       );
+      const accounts = (content.socials || [])
+        .filter((s) => s.platform === '抖音')
+        .map((s) => {
+          if (s.secUid) return s;
+          const fallback = defaults.find(
+            (d) => d.name === s.name || d.account === s.account,
+          );
+          return fallback ? { ...s, secUid: fallback.secUid } : s;
+        })
+        .filter((s) => s.secUid);
       const result = [];
       for (const account of accounts) {
         const cacheKey = 'douyin-cache-' + account.secUid + '.json';
