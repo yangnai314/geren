@@ -591,6 +591,85 @@ export default {
       return jsonResponse(cached || { follower: null });
     }
 
+    // 历史上的今天（接口盒子按北京时间日期抓取，R2 按日缓存，零点更新）
+    if (path === '/api/history' && request.method === 'GET') {
+      const bj = new Date(Date.now() + 8 * 3600 * 1000);
+      const month = bj.getUTCMonth() + 1;
+      const day = bj.getUTCDate();
+      const cacheKey = 'history-' + bj.getUTCFullYear() + '-' + month + '-' + day + '.json';
+      let cached = null;
+      try {
+        const object = await env.IMAGES.get(cacheKey);
+        if (object) cached = await object.json();
+      } catch (error) {}
+      if (!cached || !cached.events || cached.events.length < 6) {
+        try {
+          const url = 'https://cn.apihz.cn/api/zici/today.php?id=88888888&key=88888888&m=' + month + '&d=' + day;
+          const results = await Promise.allSettled(
+            Array.from({ length: 18 }, () => fetch(url).then((r) => r.json())),
+          );
+          const seen = new Set();
+          const events = [];
+          for (const result of results) {
+            const item = result.status === 'fulfilled' ? result.value : null;
+            if (item && item.code === 200 && item.title && !seen.has(item.title)) {
+              seen.add(item.title);
+              events.push({ year: Number(item.y) || 0, title: item.title });
+            }
+          }
+          events.sort((a, b) => b.year - a.year);
+          if (events.length >= 6) {
+            cached = { month, day, events: events.slice(0, 12) };
+            await env.IMAGES.put(cacheKey, JSON.stringify(cached), {
+              httpMetadata: { contentType: 'application/json' },
+            });
+          }
+        } catch (error) {}
+      }
+      return jsonResponse(cached || { month, day, events: [] });
+    }
+
+    // 访客所在地天气（Cloudflare IP 定位 + Open-Meteo，按城市缓存 30 分钟）
+    if (path === '/api/weather' && request.method === 'GET') {
+      const cf = request.cf || {};
+      const city = cf.city || '';
+      const lat = cf.latitude;
+      const lon = cf.longitude;
+      if (!lat || !lon) return jsonResponse({ city, weather: null });
+      const cacheKey = 'weather-' + (city || lat + ',' + lon) + '.json';
+      let cached = null;
+      try {
+        const object = await env.IMAGES.get(cacheKey);
+        if (object) cached = await object.json();
+      } catch (error) {}
+      const fresh = cached && Date.now() - (cached.updatedAt || 0) < 1800 * 1000;
+      if (!fresh) {
+        try {
+          const api = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon +
+            '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m' +
+            '&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1';
+          const data = await (await fetch(api)).json();
+          if (data && data.current) {
+            cached = {
+              city,
+              region: cf.region || '',
+              temp: data.current.temperature_2m,
+              humidity: data.current.relative_humidity_2m,
+              code: data.current.weather_code,
+              wind: data.current.wind_speed_10m,
+              max: data.daily && data.daily.temperature_2m_max[0],
+              min: data.daily && data.daily.temperature_2m_min[0],
+              updatedAt: Date.now(),
+            };
+            await env.IMAGES.put(cacheKey, JSON.stringify(cached), {
+              httpMetadata: { contentType: 'application/json' },
+            });
+          }
+        } catch (error) {}
+      }
+      return jsonResponse(cached || { city, weather: null });
+    }
+
     // 内容 JSON：GET 公开（主页读取），POST 需登录（后台保存到 R2）
     if (path === '/api/content') {
       if (request.method === 'GET') {
@@ -621,7 +700,7 @@ export default {
       if (request.method === 'GET') {
         const list = await env.IMAGES.list();
         const managed = new Set(
-          list.objects.map((o) => o.key).filter((key) => key !== 'content.json' && key !== 'visits.json' && key !== 'bilibili-cache.json' && key !== 'ncm-cookie.txt' && !key.startsWith('music/') && !key.startsWith('douyin-cache-')),
+          list.objects.map((o) => o.key).filter((key) => key !== 'content.json' && key !== 'visits.json' && key !== 'bilibili-cache.json' && !key.startsWith('history-') && !key.startsWith('weather-') && key !== 'ncm-cookie.txt' && !key.startsWith('music/') && !key.startsWith('douyin-cache-')),
         );
         const keys = [...new Set([...STATIC_IMAGES, ...managed])];
         return jsonResponse({
