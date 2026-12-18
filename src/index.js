@@ -174,6 +174,7 @@ const ADMIN_PAGE = `<!DOCTYPE html>
     <div class="row">
       <button class="tab on" id="tabImg">图片管理</button>
       <button class="tab" id="tabCon">内容管理</button>
+      <button class="tab" id="tabVis">访问记录</button>
       <button id="logout">登出</button>
     </div>
 
@@ -209,6 +210,19 @@ const ADMIN_PAGE = `<!DOCTYPE html>
         <p id="ce"></p>
       </div>
     </section>
+    <!-- 访问记录 -->
+    <section id="secVis" hidden>
+      <div class="card">
+        <h2>访问记录（最近 200 条）</h2>
+        <p>记录打开主页的访客 IP、地区和设备。同一 IP 10 分钟内重复访问只更新时间。</p>
+        <div class="row">
+          <button id="visRefresh" type="button">刷新</button>
+          <button id="visClear" type="button" class="del">清空记录</button>
+        </div>
+        <p id="visMsg"></p>
+        <div id="visList"></div>
+      </div>
+    </section>
   </div>
 </main>
 
@@ -217,15 +231,41 @@ const $ = (id) => document.getElementById(id);
 let CONTENT = null; // 当前编辑中的内容 JSON
 
 // ---- 标签切换 ----------------------------------------------------
-function showTab(showContent) {
-  $('secImg').hidden = showContent;
-  $('secCon').hidden = !showContent;
-  $('tabImg').classList.toggle('on', !showContent);
-  $('tabCon').classList.toggle('on', showContent);
-  if (showContent) loadContent();
+function showTab(name) {
+  $('secImg').hidden = name !== 'img';
+  $('secCon').hidden = name !== 'con';
+  $('secVis').hidden = name !== 'vis';
+  $('tabImg').classList.toggle('on', name === 'img');
+  $('tabCon').classList.toggle('on', name === 'con');
+  $('tabVis').classList.toggle('on', name === 'vis');
+  if (name === 'con') loadContent();
+  if (name === 'vis') loadVisits();
 }
-$('tabImg').onclick = () => showTab(false);
-$('tabCon').onclick = () => showTab(true);
+$('tabImg').onclick = () => showTab('img');
+$('tabCon').onclick = () => showTab('con');
+$('tabVis').onclick = () => showTab('vis');
+
+// ---- 访问记录 ----------------------------------------------------
+async function loadVisits() {
+  const r = await fetch('/api/visits');
+  if (!r.ok) { $('visMsg').textContent = '加载失败'; return; }
+  const data = await r.json();
+  const list = data.visits || [];
+  $('visMsg').textContent = '共 ' + list.length + ' 条';
+  $('visList').innerHTML = list.map(function (v) {
+    const time = new Date(v.time).toLocaleString('zh-CN', { hour12: false });
+    const place = [v.country, v.region, v.city].filter(Boolean).join(' ');
+    return '<div class="soc"><b>' + v.ip + '</b> <span class="badge">' + place + '</span>' +
+      '<div>' + time + ' · 访问 ' + (v.count || 1) + ' 次 · ' + v.path + '</div>' +
+      '<div style="color:#678;font-size:.85rem;word-break:break-all">' + v.ua + '</div></div>';
+  }).join('') || '<p>暂无记录</p>';
+}
+$('visRefresh').onclick = loadVisits;
+$('visClear').onclick = async () => {
+  if (!confirm('确定清空全部访问记录？')) return;
+  await fetch('/api/visits', { method: 'DELETE' });
+  loadVisits();
+};
 
 // ---- 图片管理 ----------------------------------------------------
 // 加载图片列表；401 表示未登录，显示登录区
@@ -381,9 +421,39 @@ load();
 </body>
 </html>`;
 
+// 记录一次主页访问到 R2 visits.json（最多 200 条，同 IP 10 分钟内合并）
+async function recordVisit(request, env) {
+  try {
+    const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+    const cf = request.cf || {};
+    const object = await env.IMAGES.get('visits.json');
+    const visits = object ? JSON.parse(await object.text()) : [];
+    const now = Date.now();
+    const recent = visits.find((v) => v.ip === ip && now - v.time < 10 * 60 * 1000);
+    if (recent) {
+      recent.time = now;
+      recent.count = (recent.count || 1) + 1;
+    } else {
+      visits.unshift({
+        ip,
+        country: cf.country || '',
+        region: cf.region || '',
+        city: cf.city || '',
+        path: new URL(request.url).pathname,
+        ua: (request.headers.get('user-agent') || '').slice(0, 200),
+        time: now,
+        count: 1,
+      });
+    }
+    await env.IMAGES.put('visits.json', JSON.stringify(visits.slice(0, 200)), {
+      httpMetadata: { contentType: 'application/json' },
+    });
+  } catch (e) { /* 记录失败不影响访问 */ }
+}
+
 // ---- Worker 入口 ---------------------------------------------------
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
 
@@ -519,7 +589,7 @@ export default {
       if (request.method === 'GET') {
         const list = await env.IMAGES.list();
         const managed = new Set(
-          list.objects.map((o) => o.key).filter((key) => key !== 'content.json' && key !== 'ncm-cookie.txt' && !key.startsWith('music/') && !key.startsWith('douyin-cache-')),
+          list.objects.map((o) => o.key).filter((key) => key !== 'content.json' && key !== 'visits.json' && key !== 'ncm-cookie.txt' && !key.startsWith('music/') && !key.startsWith('douyin-cache-')),
         );
         const keys = [...new Set([...STATIC_IMAGES, ...managed])];
         return jsonResponse({
@@ -572,6 +642,23 @@ export default {
         });
       }
       return env.ASSETS.fetch(new Request(new URL('/assets/' + key, url.origin), request));
+    }
+
+    // 访问记录 API（需登录）
+    if (path === '/api/visits') {
+      if (!(await isAuthed(request, env))) return jsonResponse({ error: 'unauthorized' }, 401);
+      if (request.method === 'DELETE') {
+        await env.IMAGES.delete('visits.json');
+        return jsonResponse({ ok: true });
+      }
+      const object = await env.IMAGES.get('visits.json');
+      const visits = object ? JSON.parse(await object.text()) : [];
+      return jsonResponse({ visits });
+    }
+
+    // 记录主页访问（异步，不阻塞页面）
+    if (request.method === 'GET' && (path === '/' || path === '/index.html')) {
+      ctx.waitUntil(recordVisit(request, env));
     }
 
     // 其他路径：静态资产（主页、content.js、sitemap、404 等）
