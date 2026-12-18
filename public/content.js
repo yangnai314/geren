@@ -89,20 +89,21 @@
       if (metaElement) metaElement.textContent = '抖音号 · ' + id;
     });
 
-    // 二维码弹窗提示里的旧抖音号，打开弹窗后替换为当前 ID
-    // 注意：不要用 MutationObserver 改 innerHTML，会触发死循环卡死页面。
+    // 二维码弹窗提示里的抖音号：按当前打开的账号直接写入正确 ID。
+    // 注意：不要用 MutationObserver 改 innerHTML，会触发死循环卡死页面；
+    // 也不要用 split 逐个替换旧 ID，会把先替换好的 ID 再替换成另一个账号的。
     document.addEventListener(
       'click',
-      () => {
+      (event) => {
+        const entry = event.target.closest('.account-entry');
+        if (!entry) return;
+        const index = [...document.querySelectorAll('.account-entry')].indexOf(entry);
+        const social = douyinAccounts[index];
+        if (!social) return;
+        const { id } = parseAccount(social);
         setTimeout(() => {
           const tip = document.getElementById('qrTip');
-          if (!tip) return;
-          let html = tip.innerHTML;
-          douyinAccounts.forEach((social) => {
-            const { id } = parseAccount(social);
-            html = html.split('29163932218').join(id).split('boqi69').join(id);
-          });
-          if (html !== tip.innerHTML) tip.innerHTML = html;
+          if (tip) tip.innerHTML = '抖音号：<strong>' + id + '</strong>';
         }, 60);
       },
       true,
