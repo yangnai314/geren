@@ -139,3 +139,51 @@
     console.warn('content load failed', error);
   }
 })();
+
+// ============================================================
+// 抖音粉丝数：从 /api/douyin 读取（后台按 secUid 自动抓取，
+// 缓存 1 小时），显示在抖音卡片与账号弹窗里。
+// 抓不到 / 没有数据时不显示，不影响主页其他内容。
+// ============================================================
+(async () => {
+  try {
+    const data = await (await fetch('/api/douyin')).json();
+    const accounts = (data.accounts || []).filter(
+      (a) => typeof a.followers === 'number',
+    );
+    if (!accounts.length) return;
+
+    const formatCount = (n) => {
+      if (n >= 1e8) return (n / 1e8).toFixed(1).replace(/\.0$/, '') + '亿';
+      if (n >= 1e4) return (n / 1e4).toFixed(1).replace(/\.0$/, '') + '万';
+      return String(n);
+    };
+
+    const entries = [...document.querySelectorAll('.account-entry')];
+    accounts.forEach((account) => {
+      const entry = entries.find(
+        (e) =>
+          (account.uniqueId && e.dataset.id === account.uniqueId) ||
+          (account.nickname && (e.dataset.name || '').includes(account.nickname)),
+      );
+      if (!entry) return;
+      const meta = entry.querySelector('.ae-meta');
+      if (meta && !meta.textContent.includes('粉丝')) {
+        meta.textContent += ' · 粉丝 ' + formatCount(account.followers);
+      }
+    });
+
+    const card = document.getElementById('douyinCard');
+    if (card && !card.querySelector('.fans-line')) {
+      const total = accounts.reduce((sum, a) => sum + a.followers, 0);
+      const line = document.createElement('div');
+      line.className = 'account fans-line';
+      line.textContent = '粉丝 ' + formatCount(total);
+      const accountElement = card.querySelector('.account');
+      if (accountElement) accountElement.after(line);
+      else card.appendChild(line);
+    }
+  } catch (error) {
+    console.warn('douyin fans load failed', error);
+  }
+})();
