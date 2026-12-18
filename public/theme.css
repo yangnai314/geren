@@ -1,62 +1,88 @@
 /* ============================================================
    theme.css —— 主页主题覆盖样式（在 index.html 内嵌样式之后加载）
-   柔和径向光晕背景 + Noto Sans SC + 玻璃拟态社交卡片
-   + 胶囊按钮 + 薄荷渐变页脚
+   色板：
+     主背景 #FCF7F8 / 光晕 #FADCE2、#D4F0E7
+     卡片 rgba(255,255,255,0.78) / 标题 #3B3335
+     次级·账号 #8C7E82 / 强调 #E58A9D
+     页脚渐变 #7EC4B1 → #5EA897
    ============================================================ */
 
-/* 背景：多层柔和径向光晕 + 思源黑体 */
+/* 背景：主色 + 粉/绿柔和径向光晕 + 思源黑体 */
 body {
   font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
-  background:
-    radial-gradient(600px 400px at 15% 0%, rgba(167, 243, 208, .55), transparent 70%),
-    radial-gradient(700px 500px at 85% 10%, rgba(191, 219, 254, .45), transparent 70%),
-    radial-gradient(800px 600px at 50% 100%, rgba(252, 231, 243, .5), transparent 70%),
-    linear-gradient(180deg, #f2fbf5 0%, #eef7f1 100%);
+  color: #3B3335;
+  background-color: #FCF7F8;
+  background-image:
+    radial-gradient(600px 400px at 15% 0%, #FADCE2 0%, transparent 70%),
+    radial-gradient(700px 500px at 85% 10%, #D4F0E7 0%, transparent 70%),
+    radial-gradient(800px 600px at 50% 100%, #FADCE2 0%, transparent 70%),
+    radial-gradient(600px 500px at 90% 90%, #D4F0E7 0%, transparent 70%);
   background-attachment: fixed;
 }
 
-/* 社交卡片：玻璃拟态 + 悬停上浮 */
+/* 标题文字 */
+h1, h2, h3,
+.hero-title,
+.section-title,
+.social-card h3,
+.info-value {
+  color: #3B3335;
+}
+
+/* 次级文字 / 账号 ID */
+.hero-role,
+.hero-desc,
+.intro-text,
+.info-label,
+.social-card .account,
+.ae-meta,
+#qrTip {
+  color: #8C7E82;
+}
+
+/* 社交卡片：玻璃拟态 + 强调色边框 + 悬停上浮 */
 .social-card {
-  background: rgba(255, 255, 255, .55) !important;
+  background: rgba(255, 255, 255, 0.78) !important;
   -webkit-backdrop-filter: blur(14px) saturate(1.4);
   backdrop-filter: blur(14px) saturate(1.4);
-  border: 1px solid rgba(255, 255, 255, .7);
-  box-shadow: 0 8px 32px rgba(47, 125, 99, .12);
+  border: 1px solid #E58A9D;
+  box-shadow: 0 8px 32px rgba(229, 138, 157, .16);
   transition: transform .35s cubic-bezier(.22, 1, .36, 1), box-shadow .35s ease;
 }
 .social-card:hover {
   transform: translateY(-8px);
-  box-shadow: 0 20px 44px rgba(47, 125, 99, .22);
+  box-shadow: 0 20px 44px rgba(229, 138, 157, .28);
 }
 
-/* 胶囊按钮：卡片底部操作（扫码关注等） */
+/* 胶囊按钮：强调色 */
 .social-action-btn,
 .social-card .go {
   display: inline-block;
   margin-top: 10px;
   padding: 7px 20px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #34d399, #2f7d63);
+  border: 1px solid #E58A9D;
+  background: #E58A9D;
   color: #fff !important;
   font-size: .88rem;
   font-weight: 600;
   letter-spacing: .04em;
-  box-shadow: 0 6px 16px rgba(47, 125, 99, .28);
+  box-shadow: 0 6px 16px rgba(229, 138, 157, .35);
   transition: transform .25s ease, box-shadow .25s ease, filter .25s ease;
 }
 .social-card:hover .social-action-btn,
 .social-card:hover .go {
   transform: translateY(-2px) scale(1.04);
-  filter: brightness(1.06);
-  box-shadow: 0 10px 22px rgba(47, 125, 99, .34);
+  filter: brightness(1.05);
+  box-shadow: 0 10px 22px rgba(229, 138, 157, .42);
 }
 
 /* 页脚：薄荷渐变 */
 footer {
-  background: linear-gradient(135deg, #a7f3d0 0%, #6ee7b7 45%, #34d399 100%) !important;
-  color: #14532d;
+  background: linear-gradient(135deg, #7EC4B1 0%, #5EA897 100%) !important;
+  color: #fff;
 }
-footer a { color: #14532d; }
+footer a { color: #fff; }
 
 /* 减少动态偏好时关闭上浮动画 */
 @media (prefers-reduced-motion: reduce) {
