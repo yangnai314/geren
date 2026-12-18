@@ -247,7 +247,10 @@ $('tabVis').onclick = () => showTab('vis');
 
 // ---- 访问记录 ----------------------------------------------------
 async function loadVisits() {
+  $('visMsg').textContent = '加载中…';
+  $('visRefresh').disabled = true;
   const r = await fetch('/api/visits');
+  $('visRefresh').disabled = false;
   if (!r.ok) { $('visMsg').textContent = '加载失败'; return; }
   const data = await r.json();
   const list = data.visits || [];
