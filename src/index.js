@@ -517,7 +517,7 @@ export default {
           if (object) cached = await object.json();
         } catch (error) {}
         const fresh =
-          cached && Date.now() - (cached.updatedAt || 0) < 3600 * 1000;
+          cached && Date.now() - (cached.updatedAt || 0) < 600 * 1000;
         if (!fresh) {
           try {
             const response = await fetch(
@@ -570,7 +570,7 @@ export default {
         const object = await env.IMAGES.get(cacheKey);
         if (object) cached = await object.json();
       } catch (error) {}
-      const fresh = cached && Date.now() - (cached.updatedAt || 0) < 3600 * 1000;
+      const fresh = cached && Date.now() - (cached.updatedAt || 0) < 600 * 1000;
       if (!fresh) {
         try {
           const info = await (await fetch('https://uapis.cn/api/v1/social/bilibili/userinfo?uid=255620838')).json();
