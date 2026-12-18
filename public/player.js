@@ -35,26 +35,44 @@
   // 播放器样式（粉/薄荷玻璃主题，与 theme.css 色板一致）
   const style = document.createElement('style');
   style.textContent =
-    '#music-player{position:fixed;right:18px;bottom:18px;z-index:1200;width:300px;max-width:calc(100vw - 36px);' +
-    'padding:14px;border-radius:20px;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);' +
-    'border:1px solid #E58A9D;box-shadow:0 12px 36px rgba(229,138,157,.25);color:#3B3335;font-family:inherit}' +
-    '#music-player h2{margin:0 0 10px;font-size:1rem;display:flex;justify-content:space-between;align-items:center}' +
-    '.mp-toggle{border:none;background:#FADCE2;color:#3B3335;border-radius:999px;width:28px;height:28px;cursor:pointer;font:inherit;line-height:1}' +
+    '#music-player{position:fixed;right:18px;bottom:18px;z-index:1200;width:308px;max-width:calc(100vw - 36px);' +
+    'padding:16px;border-radius:24px;color:#3B3335;font-family:inherit;overflow:hidden;' +
+    'background:linear-gradient(150deg,rgba(250,220,226,.92),rgba(255,255,255,.9) 45%,rgba(212,240,231,.92));' +
+    'backdrop-filter:blur(16px);border:1px solid rgba(229,138,157,.55);' +
+    'box-shadow:0 18px 44px rgba(229,138,157,.32),inset 0 1px 0 rgba(255,255,255,.8)}' +
+    '#music-player::before{content:"✿";position:absolute;top:-14px;right:44px;font-size:64px;color:rgba(229,138,157,.16);pointer-events:none}' +
+    '#music-player h2{margin:0 0 12px;font-size:1rem;letter-spacing:.5px;display:flex;justify-content:space-between;align-items:center;position:relative}' +
+    '.mp-toggle{border:none;background:rgba(255,255,255,.75);color:#C05A74;border-radius:999px;width:28px;height:28px;cursor:pointer;font:inherit;line-height:1;box-shadow:0 2px 8px rgba(229,138,157,.25);transition:transform .2s}' +
+    '.mp-toggle:hover{transform:scale(1.12)}' +
     '#music-player.collapsed .mp-body{display:none}' +
-    '.mp-main{display:flex;gap:12px;align-items:center}' +
-    '.mp-cover{width:56px;height:56px;border-radius:12px;object-fit:cover;background:#FADCE2;flex-shrink:0}' +
-    '.mp-info{flex:1;min-width:0}.mp-title{font-weight:700;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.mp-main{display:flex;gap:14px;align-items:center;position:relative}' +
+    '.mp-cover-wrap{position:relative;flex-shrink:0;width:64px;height:64px}' +
+    '.mp-cover{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#FADCE2;border:3px solid #fff;box-shadow:0 6px 16px rgba(229,138,157,.35)}' +
+    '#music-player.playing .mp-cover{animation:mp-spin 9s linear infinite}' +
+    '@keyframes mp-spin{to{transform:rotate(360deg)}}' +
+    '.mp-eq{position:absolute;right:-3px;bottom:-3px;display:flex;gap:2px;align-items:flex-end;height:16px;padding:3px 4px;border-radius:999px;background:rgba(255,255,255,.9);box-shadow:0 2px 8px rgba(94,168,151,.35)}' +
+    '.mp-eq i{width:3px;border-radius:2px;background:#5EA897;height:4px}' +
+    '#music-player.playing .mp-eq i{animation:mp-eq .7s ease-in-out infinite alternate}' +
+    '#music-player.playing .mp-eq i:nth-child(2){animation-delay:.18s;background:#E58A9D}' +
+    '#music-player.playing .mp-eq i:nth-child(3){animation-delay:.36s}' +
+    '@keyframes mp-eq{from{height:4px}to{height:12px}}' +
+    '.mp-info{flex:1;min-width:0}.mp-title{font-weight:700;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '.mp-artist{color:#8C7E82;margin-top:2px;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-    '.mp-controls{display:flex;gap:8px;align-items:center;margin-top:10px}' +
-    '.mp-btn{border:1px solid #E58A9D;background:#E58A9D;color:#fff;border-radius:999px;' +
-    'padding:6px 12px;cursor:pointer;font:inherit;font-weight:600;font-size:.85rem}' +
-    '.mp-btn:hover{filter:brightness(1.05)}' +
+    '.mp-controls{display:flex;gap:8px;align-items:center;margin-top:12px;position:relative}' +
+    '.mp-btn{border:none;background:rgba(255,255,255,.8);color:#C05A74;border-radius:999px;' +
+    'padding:7px 13px;cursor:pointer;font:inherit;font-weight:600;font-size:.85rem;box-shadow:0 3px 10px rgba(229,138,157,.22);transition:transform .15s,filter .15s}' +
+    '.mp-btn:hover{transform:translateY(-1px);filter:brightness(1.03)}' +
+    '.mp-btn:active{transform:scale(.96)}' +
+    '.mp-play{background:linear-gradient(135deg,#E58A9D,#F2A7B8);color:#fff;flex:1}' +
     '.mp-progress{flex:1;min-width:0;accent-color:#E58A9D}' +
-    '.mp-volume{width:64px;accent-color:#5EA897}' +
-    '.mp-time{color:#8C7E82;font-size:.8rem;white-space:nowrap}' +
-    '.mp-list{margin:10px 0 0;padding:0;list-style:none;max-height:132px;overflow-y:auto}' +
-    '.mp-list li{padding:7px 10px;border-radius:10px;cursor:pointer;color:#8C7E82;font-size:.9rem}' +
-    '.mp-list li:hover{background:#FADCE2}.mp-list li.on{background:#D4F0E7;color:#3B3335;font-weight:600}';
+    '.mp-volume{width:58px;accent-color:#5EA897}' +
+    '.mp-time{color:#8C7E82;font-size:.78rem;white-space:nowrap;font-variant-numeric:tabular-nums}' +
+    '.mp-list{margin:12px 0 0;padding:0;list-style:none;max-height:132px;overflow-y:auto;position:relative}' +
+    '.mp-list li{padding:8px 11px;border-radius:12px;cursor:pointer;color:#8C7E82;font-size:.9rem;transition:background .15s}' +
+    '.mp-list li:hover{background:rgba(255,255,255,.7)}' +
+    '.mp-list li.on{background:linear-gradient(90deg,rgba(212,240,231,.95),rgba(250,220,226,.95));color:#3B3335;font-weight:600}' +
+    '.mp-list li.on::before{content:"♪ "}' +
+    '@media (prefers-reduced-motion:reduce){#music-player.playing .mp-cover,#music-player.playing .mp-eq i{animation:none}}';
   document.head.appendChild(style);
 
   // 播放器结构：右下角悬浮小框，可收起
@@ -63,7 +81,8 @@
   section.innerHTML =
     '<h2>🎵 我的歌单 <button class="mp-toggle" type="button" aria-label="收起播放器">−</button></h2>' +
     '<div class="mp-body"><div class="mp-main">' +
-    '<img class="mp-cover" alt="专辑封面">' +
+    '<div class="mp-cover-wrap"><img class="mp-cover" alt="专辑封面">' +
+    '<span class="mp-eq" aria-hidden="true"><i></i><i></i><i></i></span></div>' +
     '<div class="mp-info"><div class="mp-title"></div><div class="mp-artist"></div>' +
     '<div class="mp-controls">' +
     '<button class="mp-btn mp-prev" type="button">⏮ 上一首</button>' +
@@ -170,8 +189,8 @@
   };
 
   // 播放状态同步
-  audio.onplay = () => { playBtn.textContent = '⏸ 暂停'; };
-  audio.onpause = () => { playBtn.textContent = '▶ 播放'; };
+  audio.onplay = () => { playBtn.textContent = '⏸ 暂停'; section.classList.add('playing'); };
+  audio.onpause = () => { playBtn.textContent = '▶ 播放'; section.classList.remove('playing'); };
   audio.onended = () => load(index + 1, true);
   audio.ontimeupdate = () => {
     if (audio.duration) progressEl.value = (audio.currentTime / audio.duration) * 100;
