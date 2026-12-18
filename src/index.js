@@ -591,6 +591,57 @@ export default {
       return jsonResponse(cached || { follower: null });
     }
 
+    // 留言板：GET 公开列表，POST 发留言（存 R2 guestbook.json，最多 200 条）
+    if (path === '/api/guestbook') {
+      let messages = [];
+      try {
+        const object = await env.IMAGES.get('guestbook.json');
+        if (object) messages = await object.json();
+      } catch (error) {}
+      if (request.method === 'GET') {
+        return jsonResponse({
+          messages: messages.slice(0, 100).map(({ ip, ...rest }) => rest),
+        });
+      }
+      if (request.method === 'POST') {
+        let body = {};
+        try { body = await request.json(); } catch (error) {}
+        const name = String(body.name || '').trim().slice(0, 20) || '路人';
+        const text = String(body.message || '').trim().slice(0, 300);
+        if (!text) return jsonResponse({ error: '留言不能为空' }, 400);
+        const ip = request.headers.get('cf-connecting-ip') || '';
+        const recent = messages.filter(
+          (m) => m.ip === ip && Date.now() - m.time < 60 * 1000,
+        );
+        if (recent.length >= 3) {
+          return jsonResponse({ error: '发得太快啦，歇一分钟' }, 429);
+        }
+        const entry = {
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          name,
+          message: text,
+          city: (request.cf && request.cf.city) || '',
+          time: Date.now(),
+          ip,
+        };
+        messages.unshift(entry);
+        messages = messages.slice(0, 200);
+        await env.IMAGES.put('guestbook.json', JSON.stringify(messages), {
+          httpMetadata: { contentType: 'application/json' },
+        });
+        const { ip: _ip, ...publicEntry } = entry;
+        return jsonResponse({ ok: true, entry: publicEntry });
+      }
+      if (request.method === 'DELETE') {
+        if (!(await isAuthed(request, env))) return jsonResponse({ error: '未登录' }, 401);
+        const id = url.searchParams.get('id');
+        messages = messages.filter((m) => m.id !== id);
+        await env.IMAGES.put('guestbook.json', JSON.stringify(messages), {
+          httpMetadata: { contentType: 'application/json' },
+        });
+        return jsonResponse({ ok: true });
+      }
+    }
     // 历史上的今天（接口盒子按北京时间日期抓取，R2 按日缓存，零点更新）
     if (path === '/api/history' && request.method === 'GET') {
       const bj = new Date(Date.now() + 8 * 3600 * 1000);
@@ -700,7 +751,7 @@ export default {
       if (request.method === 'GET') {
         const list = await env.IMAGES.list();
         const managed = new Set(
-          list.objects.map((o) => o.key).filter((key) => key !== 'content.json' && key !== 'visits.json' && key !== 'bilibili-cache.json' && !key.startsWith('history-') && !key.startsWith('weather-') && key !== 'ncm-cookie.txt' && !key.startsWith('music/') && !key.startsWith('douyin-cache-')),
+          list.objects.map((o) => o.key).filter((key) => key !== 'content.json' && key !== 'visits.json' && key !== 'bilibili-cache.json' && !key.startsWith('history-') && !key.startsWith('weather-') && key !== 'guestbook.json' && key !== 'ncm-cookie.txt' && !key.startsWith('music/') && !key.startsWith('douyin-cache-')),
         );
         const keys = [...new Set([...STATIC_IMAGES, ...managed])];
         return jsonResponse({
