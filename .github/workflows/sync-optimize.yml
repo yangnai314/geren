@@ -1,0 +1,86 @@
+name: Sync and optimize live site
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download live assets and optimize
+        run: |
+          set -e
+          mkdir -p public/assets/icons
+          base=https://yangnai.ccwu.cc
+          curl -fsSL $base/ -o public/index.html
+          for f in avatar.jpg xiaohongshu-qr.png douyin-qr-yangnai.png douyin-qr-boqi.png bili-qr.png kuaishou-qr.png qq-qr.png wechat-qr.png instagram-qr.png threads-qr.png; do curl -fsSL $base/assets/$f -o public/assets/$f; done
+          for f in xiaohongshu douyin bilibili kuaishou qq wechat instagram threads; do curl -fsSL $base/assets/icons/$f.svg -o public/assets/icons/$f.svg; done
+          pip install -q pillow
+          python3 - <<'PY'
+          import re, json, pathlib
+          from PIL import Image
+          root=pathlib.Path('public')
+          av=Image.open(root/'assets/avatar.jpg').convert('RGB')
+          av.thumbnail((640,640)); av.save(root/'assets/avatar.webp','WEBP',quality=82,method=6)
+          for p in (root/'assets').glob('*-qr*.png'):
+              im=Image.open(p); im.thumbnail((560,560)); im.save(p,optimize=True)
+          h=(root/'index.html').read_text('utf-8')
+          h=h.replace('assets/avatar.jpg','assets/avatar.webp')
+          h=h.replace('src="assets/wechat-qr.png"','src="data:image/gif;base64,R0lGODlhAQABAAAAACw="')
+          def icon(m):
+              t=m.group(0)
+              return t if 'loading=' in t else t[:-1]+' loading="lazy" decoding="async">'
+          h=re.sub(r'<img[^>]*assets/icons/[^>]*>',icon,h)
+          def avatar(m):
+              t=m.group(0)
+              return t if 'fetchpriority' in t else t[:-1]+' width="640" height="640" fetchpriority="high" decoding="async">'
+          h=re.sub(r'<img[^>]*assets/avatar\.webp[^>]*>',avatar,h,count=1)
+          if 'rel="canonical"' not in h:
+              ld={"@context":"https://schema.org","@type":"Person","name":"阳奈","url":"https://yangnai.ccwu.cc/","image":"https://yangnai.ccwu.cc/assets/avatar.webp","homeLocation":{"@type":"Place","name":"上海"},"sameAs":["https://instagram.com/yangnai554","https://threads.net/@yangnai314","https://space.bilibili.com/255620838","https://github.com/yangnai314"]}
+              head='''<link rel="canonical" href="https://yangnai.ccwu.cc/">
+          <link rel="icon" type="image/webp" href="/assets/avatar.webp">
+          <meta name="theme-color" content="#dff5e6">
+          <meta name="robots" content="index,follow">
+          <meta property="og:type" content="profile">
+          <meta property="og:site_name" content="阳奈 · 个人主页">
+          <meta property="og:title" content="阳奈 · 个人主页">
+          <meta property="og:description" content="阳奈的个人主页：来自上海，喜欢二次元，在各大社交平台找到我。">
+          <meta property="og:url" content="https://yangnai.ccwu.cc/">
+          <meta property="og:image" content="https://yangnai.ccwu.cc/assets/avatar.webp">
+          <meta name="twitter:card" content="summary">
+          <meta name="twitter:title" content="阳奈 · 个人主页">
+          <meta name="twitter:description" content="阳奈的个人主页：来自上海，喜欢二次元，在各大社交平台找到我。">
+          <meta name="twitter:image" content="https://yangnai.ccwu.cc/assets/avatar.webp">
+          <script type="application/ld+json">'''+json.dumps(ld,ensure_ascii=False)+'''</script>
+          <style>:focus-visible{outline:3px solid #c2185b;outline-offset:3px}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}</style>
+          <noscript><style>*{opacity:1!important;transform:none!important}</style></noscript>
+          '''
+              h=h.replace('</head>',head+'</head>',1)
+          if 'data-optimized' not in h:
+              js='''<script data-optimized>
+          (function(){
+          var b=new Date(2008,2,14),n=new Date(),a=n.getFullYear()-b.getFullYear();
+          if(n<new Date(n.getFullYear(),2,14))a--;
+          document.querySelectorAll('body *').forEach(function(e){if(e.children.length===0&&e.textContent.trim()==='18')e.textContent=a;if(e.children.length===0&&e.textContent.indexOf('©')>-1)e.textContent=e.textContent.replace(/20\\d\\d/,n.getFullYear());});
+          var links={'Instagram':'https://instagram.com/yangnai554','Threads':'https://threads.net/@yangnai314','哔哩哔哩':'https://space.bilibili.com/255620838'};
+          document.querySelectorAll('h3').forEach(function(t){var u=links[t.textContent.trim()];if(!u)return;var card=t.closest('button');if(!card||card.dataset.linked)return;card.dataset.linked='1';var a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener noreferrer';a.textContent='打开主页 ↗';a.style.cssText='display:block;text-align:center;padding:6px;font-size:.9rem;color:#b3124f;font-weight:600';card.after(a);});
+          })();
+          </script>
+          '''
+              h=h.replace('</body>',js+'</body>',1)
+          (root/'index.html').write_text(h,'utf-8')
+          (root/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://yangnai.ccwu.cc/</loc><changefreq>monthly</changefreq><priority>1.0</priority></url></urlset>\n','utf-8')
+          (root/'404.html').write_text('<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>页面不存在 · 阳奈</title><style>body{font-family:system-ui,sans-serif;text-align:center;padding:15vh 20px;background:#eaf7ee;color:#234} a{color:#b3124f}</style></head><body><h1>404 ✿</h1><p>这个页面不存在。</p><p><a href="/">回到阳奈的个人主页</a></p></body></html>','utf-8')
+          (root/'_headers').write_text('/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n/assets/*\n  Cache-Control: public, max-age=604800\n','utf-8')
+          pathlib.Path('wrangler.jsonc').write_text(json.dumps({"name":"misty-hall-f159","compatibility_date":"2025-06-01","assets":{"directory":"./public","not_found_handling":"404-page"},"observability":{"enabled":True}},indent=2),'utf-8')
+          pathlib.Path('README.md').write_text('# 阳奈 · 个人主页\n\n站点源码在 `public/`，由 Cloudflare Worker `misty-hall-f159` 以静态资产部署（`wrangler.jsonc`）。\n\n- 线上地址：https://yangnai.ccwu.cc/\n- 优化前回滚版本：2026-11-27 控制台手动上传版本 `0d4b1e97`（Cloudflare 部署记录中可回滚）\n- 注意：`vnc.yangnai.ccwu.cc` 为独立 noVNC 服务，不在本仓库/Worker 静态资产内，勿改其 DNS。\n','utf-8')
+          PY
+          git rm -r -q --ignore-unmatch index.html assets geren.zip .github/workflows/jekyll-gh-pages.yml
+      - name: Commit
+        run: |
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add -A
+          git diff --cached --quiet || git commit -m "Sync live site and optimize SEO/performance"
+          git push
