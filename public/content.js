@@ -176,7 +176,8 @@
 
     // 二维码弹窗下方显示账号数据（粉丝 / 关注 / 获赞 / 作品）
         document.addEventListener('click', (event) => {
-          const tip = document.getElementById('qrTip');
+          if (event.target.closest('#qrModal')) return; // 弹窗内点击不隐藏数据面板
+      const tip = document.getElementById('qrTip');
           if (!tip) return;
           let stats = document.getElementById('qrStats');
           if (!stats) {
