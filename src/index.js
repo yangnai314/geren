@@ -175,6 +175,7 @@ const ADMIN_PAGE = `<!DOCTYPE html>
       <button class="tab on" id="tabImg">图片管理</button>
       <button class="tab" id="tabCon">内容管理</button>
       <button class="tab" id="tabVis">访问记录</button>
+      <button class="tab" id="tabGb">留言管理</button>
       <button id="logout">登出</button>
     </div>
 
@@ -223,6 +224,18 @@ const ADMIN_PAGE = `<!DOCTYPE html>
         <div id="visList"></div>
       </div>
     </section>
+    <!-- 留言管理 -->
+    <section id="secGb" hidden>
+      <div class="card">
+        <h2>留言管理</h2>
+        <p>主页留言板上的留言，点「删除这条」即可删掉刷屏或不合适的留言。</p>
+        <div class="row">
+          <button id="gbRefresh" type="button">刷新</button>
+        </div>
+        <p id="gbMsg"></p>
+        <div id="gbList"></div>
+      </div>
+    </section>
   </div>
 </main>
 
@@ -235,15 +248,19 @@ function showTab(name) {
   $('secImg').hidden = name !== 'img';
   $('secCon').hidden = name !== 'con';
   $('secVis').hidden = name !== 'vis';
+  $('secGb').hidden = name !== 'gb';
   $('tabImg').classList.toggle('on', name === 'img');
   $('tabCon').classList.toggle('on', name === 'con');
   $('tabVis').classList.toggle('on', name === 'vis');
+  $('tabGb').classList.toggle('on', name === 'gb');
   if (name === 'con') loadContent();
   if (name === 'vis') loadVisits();
+  if (name === 'gb') loadGuestbook();
 }
 $('tabImg').onclick = () => showTab('img');
 $('tabCon').onclick = () => showTab('con');
 $('tabVis').onclick = () => showTab('vis');
+$('tabGb').onclick = () => showTab('gb');
 
 // ---- 访问记录 ----------------------------------------------------
 async function loadVisits() {
@@ -263,6 +280,42 @@ async function loadVisits() {
       '<div style="color:#678;font-size:.85rem;word-break:break-all">' + v.ua + '</div></div>';
   }).join('') || '<p>暂无记录</p>';
 }
+async function loadGuestbook() {
+  $('gbMsg').textContent = '加载中…';
+  const r = await fetch('/api/guestbook');
+  if (!r.ok) { $('gbMsg').textContent = '加载失败'; return; }
+  const data = await r.json();
+  const list = data.messages || [];
+  $('gbMsg').textContent = '共 ' + list.length + ' 条';
+  const box = $('gbList');
+  box.textContent = '';
+  if (!list.length) { box.textContent = '还没有留言'; return; }
+  for (const m of list) {
+    const div = document.createElement('div');
+    div.className = 'soc';
+    const head = document.createElement('b');
+    head.textContent = m.name || '路人';
+    const meta = document.createElement('span');
+    meta.className = 'badge';
+    meta.textContent = new Date(m.time).toLocaleString('zh-CN', { hour12: false });
+    const body = document.createElement('p');
+    body.textContent = m.message || '';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'del';
+    btn.textContent = '删除这条';
+    btn.onclick = async () => {
+      if (!confirm('确定删除这条留言？')) return;
+      btn.disabled = true;
+      const d = await fetch('/api/guestbook?id=' + encodeURIComponent(m.id), { method: 'DELETE' });
+      if (d.ok) loadGuestbook();
+      else { btn.disabled = false; $('gbMsg').textContent = '删除失败，重新登录后台再试'; }
+    };
+    div.append(head, ' ', meta, body, btn);
+    box.appendChild(div);
+  }
+}
+$('gbRefresh').onclick = loadGuestbook;
 $('visRefresh').onclick = loadVisits;
 $('visClear').onclick = async () => {
   if (!confirm('确定清空全部访问记录？')) return;
