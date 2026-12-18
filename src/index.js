@@ -200,7 +200,7 @@ const ADMIN_PAGE = `<!DOCTYPE html>
         <h2>内容管理</h2>
         <div id="cform"></div>
         <h3>社交账号</h3>
-        <div id="socials"></div><h3>音乐歌单（网易云歌曲 ID，每行一个）</h3><label>歌曲 ID 列表<textarea id="musicIds" rows="4" placeholder="3442211596"></textarea></label>
+        <div id="socials"></div><h3>音乐歌单（网易云歌曲 ID，每行一个）</h3><label>歌曲 ID 列表<textarea id="musicIds" rows="4" placeholder="3442211596 或 haruhikage.mp3"></textarea></label><div class="row"><input id="musicKey" placeholder="文件名，如 haruhikage.mp3" value="haruhikage.mp3"><input type="file" id="musicFile" accept="audio/mpeg,.mp3"><button id="musicUp" type="button">上传 MP3 到 R2</button></div><p id="musicMsg"></p>
         <div class="row">
           <button id="addSoc" type="button">＋ 添加账号</button>
           <button id="saveCon" type="button">保存内容</button>
@@ -324,7 +324,7 @@ $('saveCon').onclick = async () => {
   TEXT_FIELDS.forEach((f) => { CONTENT[f[0]] = $('cf_' + f[0]).value; });
   CONTENT.info = CONTENT.info || {};
   INFO_FIELDS.forEach((f) => { CONTENT.info[f[0]] = $('ci_' + f[0]).value; });
-  CONTENT.musicIds = $('musicIds').value.split(/[^0-9]+/).filter(Boolean); const response = await fetch('/api/content', {
+  CONTENT.musicIds = $('musicIds').value.split(String.fromCharCode(10)).map((s) => s.trim()).filter(Boolean); const response = await fetch('/api/content', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(CONTENT),
@@ -369,7 +369,7 @@ $('testup').onclick = async () => {
   load();
 };
 
-$('logout').onclick = async () => {
+$('musicUp').onclick = async () => { const f = $('musicFile').files[0]; if (!f) { $('musicMsg').textContent = '请先选择 MP3 文件'; return; } const fd = new FormData(); fd.append('key', $('musicKey').value || f.name); fd.append('file', f); $('musicMsg').textContent = '上传中…'; const r = await fetch('/api/music', { method: 'POST', body: fd }); $('musicMsg').textContent = r.ok ? '上传成功 ✓ 把文件名加进上方歌单并保存' : '上传失败：' + (await r.text()); }; $('logout').onclick = async () => {
   await fetch('/api/logout', { method: 'POST' });
   load();
 };
@@ -481,7 +481,7 @@ export default {
       }
     }
 
-    // 图片服务：优先 R2，没有则 fallback 到静态 /assets/*
+    if (path === '/api/music' && request.method === 'POST') { if (!(await isAuthed(request, env))) return jsonResponse({ error: 'unauthorized' }, 401); const fd = await request.formData(); const key = String(fd.get('key') || ''); const file = fd.get('file'); if (!/^[A-Za-z0-9._-]+\.mp3$/i.test(key) || !file || typeof file === 'string') return jsonResponse({ error: 'bad key/file' }, 400); if (file.size > 30 * 1024 * 1024) return jsonResponse({ error: 'file too large (max 30MB)' }, 413); await env.IMAGES.put('music/' + key, file.stream(), { httpMetadata: { contentType: 'audio/mpeg' } }); return jsonResponse({ ok: true, key }); } if (path.startsWith('/music/')) { const key = decodeURIComponent(path.slice('/music/'.length)); if (!/^[A-Za-z0-9._-]+\.mp3$/i.test(key)) return new Response('Not found', { status: 404 }); const rangeHeader = request.headers.get('range'); let range; if (rangeHeader) { const m = rangeHeader.match(/bytes=(\d+)-(\d*)/); if (m) range = { offset: +m[1], length: m[2] ? +m[2] - +m[1] + 1 : undefined }; } const object = await env.IMAGES.get('music/' + key, range ? { range } : {}); if (!object) return new Response('Not found', { status: 404 }); const headers = { 'content-type': 'audio/mpeg', 'accept-ranges': 'bytes', 'cache-control': 'public, max-age=86400' }; if (range && object.range) { headers['content-range'] = 'bytes ' + object.range.offset + '-' + (object.range.offset + object.range.length - 1) + '/' + object.size; headers['content-length'] = String(object.range.length); return new Response(object.body, { status: 206, headers }); } headers['content-length'] = String(object.size); return new Response(object.body, { headers }); } // 图片服务：优先 R2，没有则 fallback 到静态 /assets/*
     if (path.startsWith('/images/')) {
       const key = cleanImageKey(path.slice('/images/'.length));
       if (!key) return new Response('Not found', { status: 404 });
