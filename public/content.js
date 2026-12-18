@@ -182,7 +182,7 @@
           if (!stats) {
             stats = document.createElement('div');
             stats.id = 'qrStats';
-            stats.style.cssText = 'margin-top:10px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;color:#5b6b62;font-size:.9rem';
+            stats.style.cssText = 'margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;background:linear-gradient(150deg,rgba(250,220,226,.65),rgba(212,240,231,.65));border:1px solid rgba(229,138,157,.4);border-radius:14px;padding:12px';
             tip.after(stats);
           }
           const entry = event.target.closest('.account-entry');
@@ -193,13 +193,13 @@
           );
           if (!account) { stats.style.display = 'none'; return; }
           const item = (label, value) =>
-            '<span><strong style="color:#2f7d63">' + formatCount(Number(value) || 0) + '</strong> ' + label + '</span>';
+            '<div style="text-align:center"><div style="font-size:1.15rem;font-weight:700;color:#C05A74">' + formatCount(Number(value) || 0) + '</div><div style="font-size:.78rem;color:#8C7E82;margin-top:2px">' + label + '</div></div>';
           stats.innerHTML =
             item('粉丝', account.followers) +
             item('关注', account.following) +
             item('获赞', account.totalFavorited) +
             item('作品', account.awemeCount);
-          stats.style.display = 'flex';
+          stats.style.display = 'grid';
         });
   } catch (error) {
     console.warn('douyin fans load failed', error);
@@ -224,17 +224,17 @@
       if (!stats) {
         stats = document.createElement('div');
         stats.id = 'qrStats';
-        stats.style.cssText = 'margin-top:10px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;color:#5b6b62;font-size:.9rem';
+        stats.style.cssText = 'margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;background:linear-gradient(150deg,rgba(250,220,226,.65),rgba(212,240,231,.65));border:1px solid rgba(229,138,157,.4);border-radius:14px;padding:12px';
         tip.after(stats);
       }
       const item = (label, value) =>
-        '<span><strong style="color:#fb7299">' + formatCount(Number(value) || 0) + '</strong> ' + label + '</span>';
+        '<div style="text-align:center"><div style="font-size:1.15rem;font-weight:700;color:#fb7299">' + formatCount(Number(value) || 0) + '</div><div style="font-size:.78rem;color:#8C7E82;margin-top:2px">' + label + '</div></div>';
       stats.innerHTML =
         item('粉丝', data.follower) +
         item('关注', data.following) +
         item('投稿', data.video) +
         item('图文', data.opus);
-      stats.style.display = 'flex';
+      stats.style.display = 'grid';
     });
   } catch (error) {
     console.warn('bilibili stats load failed', error);
