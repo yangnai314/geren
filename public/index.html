@@ -438,12 +438,12 @@
         <div class="account-entry qr-account-trigger" role="button" tabindex="0" data-qr="/images/douyin-qr-yangnai.png" data-name="@YangNai" data-id="29163932218">
           <div class="ae-avatar" style="background:linear-gradient(135deg,#7fb69c,#4a9d84)">🎵</div>
           <div class="ae-info"><div class="ae-name">@YangNai</div><div class="ae-meta">抖音号 · 29163932218</div></div>
-          <div class="ae-go">二维码 ↗</div>
+          <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><div class="ae-go">二维码 ↗</div><a href="https://www.douyin.com/user/MS4wLjABAAAA03DP_rAhBFquobKAv3p1V39_DoJMfbo3DrW_YqSNUvA" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="font-size:.78rem;font-weight:700;color:#fff;background:linear-gradient(135deg,#fe2c55,#E58A9D);padding:5px 12px;border-radius:999px;text-decoration:none;white-space:nowrap">打开主页 ↗</a></div>
         </div>
         <div class="account-entry qr-account-trigger" role="button" tabindex="0" data-qr="/images/douyin-qr-boqi.png" data-name="@博奇" data-id="boqi69">
           <div class="ae-avatar" style="background:linear-gradient(135deg,#7c3aed,#4f46e5)">✨</div>
           <div class="ae-info"><div class="ae-name">@博奇</div><div class="ae-meta">抖音号 · boqi69</div></div>
-          <div class="ae-go">二维码 ↗</div>
+          <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><div class="ae-go">二维码 ↗</div><a href="https://www.douyin.com/user/MS4wLjABAAAAgmJi2GgTnYSq03PhkV26MtHNQqkyjovLBYTvwggikZc" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="font-size:.78rem;font-weight:700;color:#fff;background:linear-gradient(135deg,#fe2c55,#E58A9D);padding:5px 12px;border-radius:999px;text-decoration:none;white-space:nowrap">打开主页 ↗</a></div>
         </div>
       </div>
     </div>
@@ -659,7 +659,11 @@
         qrSub.textContent = '扫一扫，关注我';
         qrImg.src = entry.dataset.qr;
         qrTip.innerHTML = '抖音号：<strong>' + entry.dataset.id + '</strong>';
-        qrExtra.style.display = 'none';
+        qrExtra.href = entry.dataset.id === 'boqi69'
+          ? 'https://www.douyin.com/user/MS4wLjABAAAAgmJi2GgTnYSq03PhkV26MtHNQqkyjovLBYTvwggikZc'
+          : 'https://www.douyin.com/user/MS4wLjABAAAA03DP_rAhBFquobKAv3p1V39_DoJMfbo3DrW_YqSNUvA';
+        qrExtra.textContent = '打开抖音主页 ↗';
+        qrExtra.style.display = 'inline-block';
         closeAccounts();
         setTimeout(openQR, 180);
       };
