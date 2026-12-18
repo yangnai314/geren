@@ -17,9 +17,18 @@
   }
 
   try {
-    const response = await fetch('https://v2.xxapi.cn/api/history');
-    const data = await response.json();
-    const events = (data.data || []).slice(0, 12);
+    let events = [];
+    try {
+      const own = await (await fetch('/api/history')).json();
+      events = (own.events || []).map(
+        (e) => e.year + '年' + own.month + '月' + own.day + '日 ' + e.title,
+      );
+    } catch (error) {}
+    if (!events.length) {
+      const response = await fetch('https://v2.xxapi.cn/api/history');
+      const data = await response.json();
+      events = (data.data || []).slice(0, 12);
+    }
     if (!events.length) throw new Error('no events');
 
     // 接口按它服务器的日期返回（可能比北京时间晚几小时更新），
