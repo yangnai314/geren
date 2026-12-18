@@ -65,7 +65,7 @@ const DEFAULT_CONTENT = {
   },
   socials: [
     { platform: '小红书', name: 'YangNai', account: 'YangNai', link: '', qr: 'xiaohongshu-qr.png', icon: 'icons/xiaohongshu.svg' },
-    { platform: '抖音', name: 'YangNai', account: '@YangNai 29163932218', link: '', qr: 'douyin-qr-yangnai.png', icon: 'icons/douyin.svg' },
+    { platform: '抖音', name: 'YangNai', account: '@YangNai 29163932218', link: '', qr: 'douyin-qr-yangnai.png', icon: 'icons/douyin.svg', secUid: 'MS4wLjABAAAA03DP_rAhBFquobKAv3p1V39_DoJMfbo3DrW_YqSNUvA' },
     { platform: '抖音', name: '博奇', account: '@博奇 boqi69', link: '', qr: 'douyin-qr-boqi.png', icon: 'icons/douyin.svg', secUid: 'MS4wLjABAAAAgmJi2GgTnYSq03PhkV26MtHNQqkyjovLBYTvwggikZc', followers: '' },
     { platform: '哔哩哔哩', name: 'Yang-Nai', account: 'Yang-Nai', link: 'https://space.bilibili.com/255620838', qr: 'bili-qr.png', icon: 'icons/bilibili.svg' },
     { platform: '快手', name: '博奇', account: '博奇', link: '', qr: 'kuaishou-qr.png', icon: 'icons/kuaishou.svg' },
@@ -562,6 +562,37 @@ export default {
       return jsonResponse({ accounts: result });
     }
 
+    // B站粉丝数（公开接口，R2 缓存 1 小时）
+    if (path === '/api/bilibili' && request.method === 'GET') {
+      const cacheKey = 'bilibili-cache.json';
+      let cached = null;
+      try {
+        const object = await env.IMAGES.get(cacheKey);
+        if (object) cached = await object.json();
+      } catch (error) {}
+      const fresh = cached && Date.now() - (cached.updatedAt || 0) < 3600 * 1000;
+      if (!fresh) {
+        try {
+          const headers = { 'user-agent': 'Mozilla/5.0', referer: 'https://space.bilibili.com/' };
+          const stat = await (await fetch('https://api.bilibili.com/x/relation/stat?vmid=255620838', { headers })).json();
+          const nav = await (await fetch('https://api.bilibili.com/x/space/navnum?mid=255620838', { headers })).json();
+          if (stat && stat.data) {
+            cached = {
+              follower: stat.data.follower,
+              following: stat.data.following,
+              video: (nav && nav.data && nav.data.video) || 0,
+              opus: (nav && nav.data && nav.data.opus) || 0,
+              updatedAt: Date.now(),
+            };
+            await env.IMAGES.put(cacheKey, JSON.stringify(cached), {
+              httpMetadata: { contentType: 'application/json' },
+            });
+          }
+        } catch (error) {}
+      }
+      return jsonResponse(cached || { follower: null });
+    }
+
     // 内容 JSON：GET 公开（主页读取），POST 需登录（后台保存到 R2）
     if (path === '/api/content') {
       if (request.method === 'GET') {
@@ -592,7 +623,7 @@ export default {
       if (request.method === 'GET') {
         const list = await env.IMAGES.list();
         const managed = new Set(
-          list.objects.map((o) => o.key).filter((key) => key !== 'content.json' && key !== 'visits.json' && key !== 'ncm-cookie.txt' && !key.startsWith('music/') && !key.startsWith('douyin-cache-')),
+          list.objects.map((o) => o.key).filter((key) => key !== 'content.json' && key !== 'visits.json' && key !== 'bilibili-cache.json' && key !== 'ncm-cookie.txt' && !key.startsWith('music/') && !key.startsWith('douyin-cache-')),
         );
         const keys = [...new Set([...STATIC_IMAGES, ...managed])];
         return jsonResponse({
