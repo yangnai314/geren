@@ -233,5 +233,18 @@
     }
   };
 
-  load(0, false);
+  // 打开网站自动播放ギターと孤独と蒼い惑星（歌单里有这首时优先播它，
+  // 没有则播第一首）。浏览器通常拦截带声音的自动播放，被拦时
+  // 等访客第一次点击/按键页面再开始播。
+  const autoplayIndex = songs.findIndex((song) => song.id === '2024541857');
+  load(autoplayIndex >= 0 ? autoplayIndex : 0, true);
+  audio.play().catch(() => {
+    const startOnInteract = () => {
+      audio.play().catch(() => {});
+      document.removeEventListener('pointerdown', startOnInteract);
+      document.removeEventListener('keydown', startOnInteract);
+    };
+    document.addEventListener('pointerdown', startOnInteract);
+    document.addEventListener('keydown', startOnInteract);
+  });
 })();
