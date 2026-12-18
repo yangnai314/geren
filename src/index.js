@@ -42,6 +42,6 @@ if(req.method==='POST'){const fd=await req.formData();const key=cleanKey(fd.get(
 if(req.method==='DELETE'){const key=cleanKey(url.searchParams.get('key'));if(!key)return json({error:'bad key'},400);await env.IMAGES.delete(key);return json({ok:true,key});}
 }
 if(p.startsWith('/images/')){const key=cleanKey(p.slice(8));if(!key)return new Response('Not found',{status:404});const obj=await env.IMAGES.get(key);if(obj)return new Response(obj.body,{headers:{'content-type':obj.httpMetadata?.contentType||TYPES[key.split('.').pop().toLowerCase()]||'application/octet-stream','cache-control':'public, max-age=300','x-content-type-options':'nosniff'}});return env.ASSETS.fetch(new Request(new URL('/assets/'+key,url.origin),req));}
-if(p==='/'||p==='/index.html'){const res=await env.ASSETS.fetch(req);const ct=res.headers.get('content-type')||'';if(ct.includes('text/html')){const html=await res.text();return new Response(html.replace('</body>',APPLY+'</body>'),{status:res.status,headers:res.headers});}return res;}
+if(p==='/'||p==='/index.html'){const res=await env.ASSETS.fetch(req);const ct=res.headers.get('content-type')||'';if(ct.includes('text/html')){const html=await res.text();return new Response(html.replace('</body>',APPLY+'</body>'),{status:res.status,headers:{'content-type':'text/html;charset=utf-8','cache-control':'no-cache'}});}return res;}
 return env.ASSETS.fetch(req);
 }};
