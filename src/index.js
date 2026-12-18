@@ -573,13 +573,13 @@ export default {
       const fresh = cached && Date.now() - (cached.updatedAt || 0) < 3600 * 1000;
       if (!fresh) {
         try {
-          const headers = { 'user-agent': 'Mozilla/5.0', referer: 'https://space.bilibili.com/' };
-          const stat = await (await fetch('https://api.bilibili.com/x/relation/stat?vmid=255620838', { headers })).json();
+          const headers = { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36', referer: 'https://space.bilibili.com/255620838' };
+          const card = await (await fetch('https://api.bilibili.com/x/web-interface/card?mid=255620838', { headers })).json();
           const nav = await (await fetch('https://api.bilibili.com/x/space/navnum?mid=255620838', { headers })).json();
-          if (stat && stat.data) {
+          if (card && card.data && card.data.card) {
             cached = {
-              follower: stat.data.follower,
-              following: stat.data.following,
+              follower: card.data.card.fans,
+              following: card.data.card.attention,
               video: (nav && nav.data && nav.data.video) || 0,
               opus: (nav && nav.data && nav.data.opus) || 0,
               updatedAt: Date.now(),
