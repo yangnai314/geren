@@ -27,7 +27,7 @@
     if (!events.length) {
       const response = await fetch('https://v2.xxapi.cn/api/history');
       const data = await response.json();
-      events = (data.data || []).slice(0, 12);
+      events = (data.data || []).slice(0, 30);
     }
     if (!events.length) throw new Error('no events');
 
