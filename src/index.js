@@ -895,7 +895,8 @@ export default {
         return jsonResponse({ ok: true });
       }
     }
-    // 历史上的今天（接口盒子按北京时间日期抓取，R2 按日缓存，零点更新）
+    // 历史上的今天（维基百科 On this day 服务端抓取=反代，国内访客直连本站即可；
+    // R2 按日缓存，北京时间零点更新；维基失败时回退接口盒子旧源）
     if (path === '/api/history' && request.method === 'GET') {
       const bj = new Date(Date.now() + 8 * 3600 * 1000);
       const month = bj.getUTCMonth() + 1;
@@ -906,29 +907,67 @@ export default {
         const object = await env.IMAGES.get(cacheKey);
         if (object) cached = await object.json();
       } catch (error) {}
-      if (!cached || !cached.events || cached.events.length < 6) {
+      // 只认维基源缓存；旧接口盒子缓存视为过期，触发重新抓取
+      if (!cached || cached.source !== 'wikipedia' || !cached.events || cached.events.length < 6) {
+        let events = [];
         try {
-          const url = 'https://cn.apihz.cn/api/zici/today.php?id=88888888&key=88888888&m=' + month + '&d=' + day;
-          const results = await Promise.allSettled(
-            Array.from({ length: 18 }, () => fetch(url).then((r) => r.json())),
+          const mm = String(month).padStart(2, '0');
+          const dd = String(day).padStart(2, '0');
+          const resp = await fetch(
+            'https://zh.wikipedia.org/api/rest_v1/feed/onthisday/events/' + mm + '/' + dd,
+            {
+              headers: {
+                'User-Agent': 'yangnai-site/1.0 (https://yangnai.ccwu.cc)',
+                'Accept-Language': 'zh-cn',
+              },
+            },
           );
-          const seen = new Set();
-          const events = [];
-          for (const result of results) {
-            const item = result.status === 'fulfilled' ? result.value : null;
-            if (item && item.code === 200 && item.title && !seen.has(item.title)) {
-              seen.add(item.title);
-              events.push({ year: Number(item.y) || 0, title: item.title });
+          if (resp.ok) {
+            const data = await resp.json();
+            const seen = new Set();
+            for (const item of data.events || []) {
+              const title = String(item.text || '').trim();
+              const year = Number(item.year) || 0;
+              if (title && year > 0 && !seen.has(title)) {
+                seen.add(title);
+                events.push({ year, title });
+              }
             }
+            events.sort((a, b) => b.year - a.year);
           }
-          events.sort((a, b) => b.year - a.year);
-          if (events.length >= 6) {
-            cached = { month, day, events: events.slice(0, 12) };
+        } catch (error) {}
+        if (events.length >= 6) {
+          cached = { month, day, source: 'wikipedia', events: events.slice(0, 12) };
+          try {
             await env.IMAGES.put(cacheKey, JSON.stringify(cached), {
               httpMetadata: { contentType: 'application/json' },
             });
-          }
-        } catch (error) {}
+          } catch (error) {}
+        } else {
+          // 回退：接口盒子旧源（随机返回，18 次并行去重）
+          try {
+            const url = 'https://cn.apihz.cn/api/zici/today.php?id=88888888&key=88888888&m=' + month + '&d=' + day;
+            const results = await Promise.allSettled(
+              Array.from({ length: 18 }, () => fetch(url).then((r) => r.json())),
+            );
+            const seen = new Set();
+            const fallback = [];
+            for (const result of results) {
+              const item = result.status === 'fulfilled' ? result.value : null;
+              if (item && item.code === 200 && item.title && !seen.has(item.title)) {
+                seen.add(item.title);
+                fallback.push({ year: Number(item.y) || 0, title: item.title });
+              }
+            }
+            fallback.sort((a, b) => b.year - a.year);
+            if (fallback.length >= 6) {
+              cached = { month, day, source: 'apihz', events: fallback.slice(0, 12) };
+              await env.IMAGES.put(cacheKey, JSON.stringify(cached), {
+                httpMetadata: { contentType: 'application/json' },
+              });
+            }
+          } catch (error) {}
+        }
       }
       return jsonResponse(cached || { month, day, events: [] });
     }
