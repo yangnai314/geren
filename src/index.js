@@ -134,114 +134,245 @@ const ADMIN_PAGE = `<!DOCTYPE html>
 <meta name="robots" content="noindex,nofollow">
 <title>网站管理 · 阳奈</title>
 <style>
-  body { font-family: system-ui, sans-serif; margin: 0; background: #eaf7ee; color: #234; }
-  main { max-width: 980px; margin: auto; padding: 28px 18px; }
-  h1 { color: #2f7d63; }
-  .card { background: #fff; border-radius: 16px; padding: 20px; margin: 16px 0; box-shadow: 0 8px 30px #0001; }
-  input, button, select, textarea { font: inherit; padding: 9px 12px; border-radius: 10px; border: 1px solid #bcd; }
-  button { background: #4a9d84; color: #fff; border: 0; cursor: pointer; }
-  button.del { background: #c0392b; }
-  button.tab { background: #dff5e6; color: #234; }
-  button.tab.on { background: #4a9d84; color: #fff; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
-  .item { background: #fff; border-radius: 14px; padding: 12px; box-shadow: 0 4px 18px #0001; word-break: break-all; }
-  .item img { width: 100%; height: 140px; object-fit: contain; background: #f4f4f4; border-radius: 10px; }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-  .badge { font-size: .75rem; background: #dff5e6; padding: 2px 8px; border-radius: 99px; }
-  label { display: block; margin: 10px 0 4px; font-weight: 600; }
-  label input, label textarea { width: 100%; box-sizing: border-box; font-weight: 400; }
-  .soc { border: 1px solid #dde; border-radius: 12px; padding: 12px; margin: 10px 0; }
-  .soc input { margin: 3px; }
+  :root{
+    --bg:#FCF7F8; --ink:#3B3335; --sub:#8C7E82; --accent:#E58A9D; --accent-deep:#D96F88;
+    --mint:#5EA897; --mint-soft:#D4F0E7; --pink-soft:#FADCE2; --line:#F0DEE2;
+    --card:rgba(255,255,255,.78); --shadow:0 10px 34px rgba(217,111,136,.10),0 2px 8px rgba(59,51,53,.05);
+    --radius:20px;
+  }
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;color:var(--ink);background:var(--bg);min-height:100vh}
+  body::before,body::after{content:"";position:fixed;border-radius:50%;filter:blur(70px);z-index:-1;pointer-events:none}
+  body::before{width:460px;height:460px;background:var(--pink-soft);top:-160px;right:-120px;opacity:.85}
+  body::after{width:420px;height:420px;background:var(--mint-soft);bottom:-170px;left:-130px;opacity:.85}
+  main{max-width:920px;margin:auto;padding:26px 16px 110px}
+  a{color:var(--mint);text-decoration:none;font-size:.9rem}
+  a:hover{text-decoration:underline}
+  header.top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:4px}
+  h1{font-size:1.55rem;margin:0;letter-spacing:.02em}
+  h1 .flower{color:var(--accent)}
+  .subtitle{color:var(--sub);font-size:.88rem;margin:4px 0 18px}
+  .card{background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border:1px solid rgba(255,255,255,.9);border-radius:var(--radius);padding:22px;margin:14px 0;box-shadow:var(--shadow)}
+  .card>h2{font-size:1.05rem;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+  .card>h2::before{content:"✿";color:var(--accent);font-size:.9rem}
+  .card .desc{color:var(--sub);font-size:.85rem;margin:0 0 16px;line-height:1.55}
+  h3.group{font-size:.92rem;margin:22px 0 10px;color:var(--ink);display:flex;align-items:center;gap:8px}
+  h3.group::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+  h3.group:first-child{margin-top:2px}
+  /* 标签页 */
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;background:rgba(255,255,255,.7);backdrop-filter:blur(12px);
+    border:1px solid rgba(255,255,255,.9);border-radius:999px;padding:5px;box-shadow:var(--shadow);
+    position:sticky;top:12px;z-index:20}
+  button{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:9px 18px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-deep));color:#fff;font-weight:600;
+    box-shadow:0 6px 16px rgba(217,111,136,.28);transition:transform .15s,box-shadow .15s,opacity .15s}
+  button:hover{transform:translateY(-1px);box-shadow:0 9px 20px rgba(217,111,136,.34)}
+  button:active{transform:translateY(0)}
+  button:disabled{opacity:.55;cursor:default;transform:none}
+  button.tab{background:transparent;color:var(--sub);box-shadow:none;font-weight:600;padding:8px 16px}
+  button.tab:hover{color:var(--ink);transform:none;box-shadow:none}
+  button.tab.on{background:linear-gradient(135deg,#7EC4B1,var(--mint));color:#fff;box-shadow:0 6px 16px rgba(94,168,151,.3)}
+  button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none;font-weight:600}
+  button.del{background:#fff;color:#C4504B;border:1px solid #F3D3D1;box-shadow:none;padding:7px 14px;font-size:.86rem}
+  button.del:hover{background:#FDF0EF;box-shadow:none}
+  #logout{margin-left:auto;background:transparent;color:var(--sub);box-shadow:none}
+  #logout:hover{color:#C4504B;transform:none;box-shadow:none}
+  /* 表单 */
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+  .field{display:block;margin:0}
+  .field.full{grid-column:1/-1}
+  .field .lab{display:flex;justify-content:space-between;align-items:baseline;font-size:.86rem;font-weight:600;margin-bottom:5px}
+  .field .hint{color:var(--sub);font-size:.74rem;font-weight:400}
+  .field .count{color:var(--sub);font-size:.72rem;font-weight:400;font-variant-numeric:tabular-nums}
+  input,select,textarea{font:inherit;width:100%;padding:10px 13px;border-radius:13px;border:1.5px solid var(--line);
+    background:rgba(255,255,255,.92);color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s}
+  textarea{resize:vertical;line-height:1.6;min-height:44px}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(229,138,157,.16)}
+  input::placeholder,textarea::placeholder{color:#C4B4B9}
+  .row{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  .row input,.row select{width:auto;flex:1 1 160px}
+  .msg{color:var(--sub);font-size:.87rem;min-height:1.2em;margin:10px 0 0}
+  /* 社交账号卡 */
+  .soc{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:12px 0;background:rgba(255,255,255,.65)}
+  .soc-head{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+  .soc-head .num{background:var(--pink-soft);color:var(--accent-deep);font-size:.76rem;font-weight:700;
+    width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none}
+  .soc-head .plat{font-weight:700;font-size:.95rem}
+  .soc-head .acct{color:var(--sub);font-size:.84rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .soc-head button{margin-left:auto;flex:none}
+  .soc .fields{gap:11px 13px}
+  .soc .field .lab{font-size:.78rem;color:var(--sub)}
+  /* 图片网格 */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:14px;margin-top:14px}
+  .item{background:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.9);border-radius:16px;padding:12px;
+    box-shadow:0 4px 18px rgba(59,51,53,.06);word-break:break-all;font-size:.86rem}
+  .item img{width:100%;height:132px;object-fit:contain;background:#FBF3F5;border-radius:11px}
+  .item .key{margin:9px 0 5px;font-weight:600}
+  .badge{display:inline-block;font-size:.72rem;background:var(--mint-soft);color:#3E7D6B;padding:2px 9px;border-radius:99px;font-weight:600}
+  .badge.static{background:var(--pink-soft);color:var(--accent-deep)}
+  .item .row{margin-top:10px}
+  /* 访问/留言条目 */
+  .entry{border:1px solid var(--line);border-radius:14px;padding:12px 15px;margin:10px 0;background:rgba(255,255,255,.65);font-size:.9rem;line-height:1.6}
+  .entry .ua{color:var(--sub);font-size:.8rem;word-break:break-all}
+  .entry p{margin:6px 0}
+  /* 底部保存栏 */
+  .savebar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,transparent,rgba(252,247,248,.92) 38%)}
+  .savebar .inner{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);
+    border:1px solid rgba(255,255,255,.95);border-radius:999px;padding:7px 7px 7px 20px;box-shadow:0 14px 38px rgba(217,111,136,.2);max-width:100%}
+  .savebar .tip{color:var(--sub);font-size:.83rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .savebar button{padding:11px 30px;font-size:.98rem;flex:none}
+  /* Toast */
+  #toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,16px);z-index:40;opacity:0;pointer-events:none;
+    background:#3B3335;color:#fff;padding:11px 22px;border-radius:999px;font-size:.92rem;font-weight:600;
+    box-shadow:0 14px 34px rgba(59,51,53,.3);transition:opacity .25s,transform .25s;max-width:88vw;text-align:center}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  #toast.ok{background:linear-gradient(135deg,#7EC4B1,var(--mint))}
+  /* 登录 */
+  #login{max-width:420px;margin:9vh auto 0;text-align:center;padding:34px 30px}
+  #login h2{justify-content:center}
+  #login h2::before{content:""}
+  #login form{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+  #login input{text-align:center}
+  @media (max-width:640px){
+    main{padding:18px 12px 104px}
+    .card{padding:17px 15px;border-radius:17px}
+    .fields{grid-template-columns:1fr}
+    .soc .fields{grid-template-columns:1fr 1fr}
+    .tabs{border-radius:22px}
+    button.tab{padding:8px 12px;font-size:.9rem}
+    #logout{margin-left:0}
+    .savebar .tip{display:none}
+    .savebar .inner{padding:7px}
+    .savebar button{padding:11px 34px}
+  }
 </style>
 </head>
 <body>
 <main>
-  <h1>✿ 网站管理</h1>
-  <p><a href="/">← 返回主页</a></p>
+  <header class="top">
+    <h1><span class="flower">✿</span> 网站管理</h1>
+    <a href="/">← 返回主页</a>
+  </header>
+  <p class="subtitle">改完记得保存，刷新主页就能看到新样子。</p>
 
   <!-- 登录区：未登录时显示 -->
   <div id="login" class="card" hidden>
     <h2>管理员登录</h2>
+    <p class="desc">输入后台密码继续</p>
     <form id="lf">
       <input type="password" id="pw" placeholder="密码" required autocomplete="current-password">
       <button>登录</button>
     </form>
-    <p id="le"></p>
+    <p id="le" class="msg"></p>
   </div>
 
   <!-- 管理区：登录后显示 -->
   <div id="app" hidden>
-    <div class="row">
-      <button class="tab on" id="tabImg">图片管理</button>
-      <button class="tab" id="tabCon">内容管理</button>
-      <button class="tab" id="tabVis">访问记录</button>
-      <button class="tab" id="tabGb">留言管理</button>
-      <button id="logout">登出</button>
-    </div>
+    <nav class="tabs">
+      <button class="tab on" id="tabImg" type="button">图片管理</button>
+      <button class="tab" id="tabCon" type="button">内容管理</button>
+      <button class="tab" id="tabVis" type="button">访问记录</button>
+      <button class="tab" id="tabGb" type="button">留言管理</button>
+      <button id="logout" type="button">登出</button>
+    </nav>
 
     <!-- 图片管理 -->
     <section id="secImg">
       <div class="card">
         <h2>上传 / 取代图片</h2>
-        <p>选择要取代的网站图片，或输入新文件名。上传后主页即时使用新图；删除 R2 版本会恢复静态原图。</p>
-        <form id="uf">
+        <p class="desc">选择要取代的网站图片，或输入新文件名。上传后主页即时使用新图；删除 R2 版本会恢复静态原图。</p>
+        <form id="uf" class="row" style="margin-top:0">
           <select id="target"></select>
           <input id="key" placeholder="自定义文件名（可留空）">
           <input type="file" id="file" accept="image/*" required>
           <button>上传</button>
         </form>
-        <p id="ue"></p>
-        <button id="testup" type="button">测试上传（复制头像）</button>
+        <p id="ue" class="msg"></p>
+        <div class="row"><button id="testup" type="button" class="ghost">测试上传（复制头像）</button></div>
       </div>
-      <h2>目前图片</h2>
-      <div class="grid" id="grid"></div>
+      <div class="card">
+        <h2>目前图片</h2>
+        <div class="grid" id="grid"></div>
+      </div>
     </section>
 
     <!-- 内容管理 -->
     <section id="secCon" hidden>
       <div class="card">
         <h2>内容管理</h2>
+        <p class="desc">主页上显示的文字都在这里改。改完点底部「保存内容」，刷新主页生效。</p>
         <div id="cform"></div>
-        <h3>社交账号</h3>
-        <div id="socials"></div><h3>音乐歌单（网易云歌曲 ID，每行一个）</h3><label>歌曲 ID 列表<textarea id="musicIds" rows="4" placeholder="3442211596 或 haruhikage.mp3"></textarea></label><div class="row"><input id="musicKey" placeholder="文件名，如 haruhikage.mp3" value="haruhikage.mp3"><input type="file" id="musicFile" accept="audio/mpeg,.mp3"><button id="musicUp" type="button">上传 MP3 到 R2</button></div><p id="musicMsg"></p>
+
+        <h3 class="group">社交账号</h3>
+        <div id="socials"></div>
+        <div class="row"><button id="addSoc" type="button" class="ghost">＋ 添加账号</button></div>
+
+        <h3 class="group">音乐歌单</h3>
+        <label class="field full">
+          <span class="lab">网易云歌曲 ID 列表 <span class="hint">每行一个，填歌曲 ID 或已上传的 MP3 文件名</span></span>
+          <textarea id="musicIds" rows="4" placeholder="3442211596 或 haruhikage.mp3"></textarea>
+        </label>
         <div class="row">
-          <button id="addSoc" type="button">＋ 添加账号</button>
+          <input id="musicKey" placeholder="文件名，如 haruhikage.mp3" value="haruhikage.mp3">
+          <input type="file" id="musicFile" accept="audio/mpeg,.mp3">
+          <button id="musicUp" type="button" class="ghost">上传 MP3 到 R2</button>
+        </div>
+        <p id="musicMsg" class="msg"></p>
+        <p id="ce" class="msg"></p>
+      </div>
+      <div class="savebar">
+        <div class="inner">
+          <span class="tip">改动不会自动保存哦</span>
           <button id="saveCon" type="button">保存内容</button>
         </div>
-        <p id="ce"></p>
       </div>
     </section>
+
     <!-- 访问记录 -->
     <section id="secVis" hidden>
       <div class="card">
-        <h2>访问记录（最近 200 条）</h2>
-        <p>记录打开主页的访客 IP、地区和设备。同一 IP 10 分钟内重复访问只更新时间。</p>
-        <div class="row">
-          <button id="visRefresh" type="button">刷新</button>
+        <h2>访问记录</h2>
+        <p class="desc">最近 200 条主页访问：访客 IP、地区和设备。同一 IP 10 分钟内重复访问只更新时间。</p>
+        <div class="row" style="margin-top:0">
+          <button id="visRefresh" type="button" class="ghost">刷新</button>
           <button id="visClear" type="button" class="del">清空记录</button>
         </div>
-        <p id="visMsg"></p>
+        <p id="visMsg" class="msg"></p>
         <div id="visList"></div>
       </div>
     </section>
+
     <!-- 留言管理 -->
     <section id="secGb" hidden>
       <div class="card">
         <h2>留言管理</h2>
-        <p>主页留言板上的留言，点「删除这条」即可删掉刷屏或不合适的留言。</p>
-        <div class="row">
-          <button id="gbRefresh" type="button">刷新</button>
+        <p class="desc">主页留言板上的留言，点「删除这条」即可删掉刷屏或不合适的留言。</p>
+        <div class="row" style="margin-top:0">
+          <button id="gbRefresh" type="button" class="ghost">刷新</button>
         </div>
-        <p id="gbMsg"></p>
+        <p id="gbMsg" class="msg"></p>
         <div id="gbList"></div>
       </div>
     </section>
   </div>
 </main>
+<div id="toast" role="status"></div>
 
 <script>
 const $ = (id) => document.getElementById(id);
 let CONTENT = null; // 当前编辑中的内容 JSON
+let toastTimer = null;
+
+// 底部小提示，代替弹窗
+function toast(text, ok) {
+  const el = $('toast');
+  el.textContent = text;
+  el.className = 'show' + (ok ? ' ok' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = ''; }, 2800);
+}
 
 // ---- 标签切换 ----------------------------------------------------
 function showTab(name) {
@@ -275,10 +406,10 @@ async function loadVisits() {
   $('visList').innerHTML = list.map(function (v) {
     const time = new Date(v.time).toLocaleString('zh-CN', { hour12: false });
     const place = [v.country, v.region, v.city].filter(Boolean).join(' ');
-    return '<div class="soc"><b>' + v.ip + '</b> <span class="badge">' + place + '</span>' +
+    return '<div class="entry"><b>' + v.ip + '</b> <span class="badge">' + place + '</span>' +
       '<div>' + time + ' · 访问 ' + (v.count || 1) + ' 次 · ' + v.path + '</div>' +
-      '<div style="color:#678;font-size:.85rem;word-break:break-all">' + v.ua + '</div></div>';
-  }).join('') || '<p>暂无记录</p>';
+      '<div class="ua">' + v.ua + '</div></div>';
+  }).join('') || '<p class="msg">暂无记录</p>';
 }
 async function loadGuestbook() {
   $('gbMsg').textContent = '加载中…';
@@ -289,10 +420,10 @@ async function loadGuestbook() {
   $('gbMsg').textContent = '共 ' + list.length + ' 条';
   const box = $('gbList');
   box.textContent = '';
-  if (!list.length) { box.textContent = '还没有留言'; return; }
+  if (!list.length) { box.innerHTML = '<p class="msg">还没有留言</p>'; return; }
   for (const m of list) {
     const div = document.createElement('div');
-    div.className = 'soc';
+    div.className = 'entry';
     const head = document.createElement('b');
     head.textContent = m.name || '路人';
     const meta = document.createElement('span');
@@ -308,7 +439,7 @@ async function loadGuestbook() {
       if (!confirm('确定删除这条留言？')) return;
       btn.disabled = true;
       const d = await fetch('/api/guestbook?id=' + encodeURIComponent(m.id), { method: 'DELETE' });
-      if (d.ok) loadGuestbook();
+      if (d.ok) { toast('留言已删除', true); loadGuestbook(); }
       else { btn.disabled = false; $('gbMsg').textContent = '删除失败，重新登录后台再试'; }
     };
     div.append(head, ' ', meta, body, btn);
@@ -339,10 +470,10 @@ async function load() {
   $('grid').innerHTML = data.items.map((i) =>
     '<div class="item">' +
       '<img src="/images/' + i.key + '?t=' + Date.now() + '" alt="">' +
-      '<div>' + i.key + '</div>' +
-      '<span class="badge">' + (i.managed ? 'R2 已取代' : '静态原图') + '</span>' +
+      '<div class="key">' + i.key + '</div>' +
+      '<span class="badge' + (i.managed ? '' : ' static') + '">' + (i.managed ? 'R2 已取代' : '静态原图') + '</span>' +
       '<div class="row"><a href="/images/' + i.key + '" target="_blank">预览</a>' +
-      (i.managed ? '<button class="del" onclick="del(\\'' + i.key + '\\')">删除 R2 版</button>' : '') +
+      (i.managed ? '<button class="del" onclick="del(\'' + i.key + '\')">删除 R2 版</button>' : '') +
       '</div></div>'
   ).join('');
 }
@@ -355,45 +486,84 @@ async function del(key) {
 }
 
 // ---- 内容管理 ----------------------------------------------------
+// [字段名, 标签, 说明, 是否多行]
 const TEXT_FIELDS = [
-  ['heroTitle', '主标题'],
-  ['heroSubtitle', '副标题'],
-  ['heroTagline', '标语'],
-  ['aboutIntro', '关于我介绍'],
+  ['heroTitle', '主标题', '主页大字标题', false],
+  ['heroSubtitle', '副标题', '标题下方一行', false],
+  ['heroTagline', '标语', '一句小标语', false],
+  ['aboutIntro', '关于我介绍', '「关于我」段落文字', true],
 ];
 const INFO_FIELDS = [
-  ['name', '名字'],
-  ['gender', '性别'],
-  ['zodiac', '星座'],
-  ['birthDate', '生日'],
-  ['location', '所在地'],
-  ['online', '在线时间'],
+  ['name', '名字', ''],
+  ['gender', '性别', ''],
+  ['zodiac', '星座', ''],
+  ['birthDate', '生日', '如 2008年3月14日'],
+  ['location', '所在地', ''],
+  ['online', '在线时间', '如 晚上在线'],
 ];
+const SOC_FIELDS = [
+  ['platform', '平台', '如 Instagram'],
+  ['name', '名称', '显示名'],
+  ['account', '账号', '@账号或 ID'],
+  ['link', '主页链接', 'https://…'],
+  ['qr', '二维码图片', '图片文件名'],
+  ['icon', '图标', '图标标识'],
+  ['secUid', '抖音 sec_uid', '自动抓粉丝，可留空'],
+];
+
+function escAttr(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+}
+
+// 带字数统计的字段
+function fieldHtml(id, label, hint, multiline, full) {
+  const control = multiline
+    ? '<textarea id="' + id + '" rows="3"></textarea>'
+    : '<input id="' + id + '">';
+  return '<label class="field' + (full ? ' full' : '') + '">' +
+    '<span class="lab">' + label +
+    (hint ? ' <span class="hint">' + hint + '</span>' : '') +
+    '<span class="count" id="' + id + '_n"></span></span>' + control + '</label>';
+}
+
+function bindCount(id) {
+  const el = $(id), n = $(id + '_n');
+  if (!el || !n) return;
+  const update = () => { n.textContent = el.value.length + ' 字'; };
+  el.addEventListener('input', update);
+  update();
+}
 
 // 读取内容并填入表单
 async function loadContent() {
   CONTENT = await (await fetch('/api/content')).json();
   $('cform').innerHTML =
-    TEXT_FIELDS.map((f) => '<label>' + f[1] + '<textarea id="cf_' + f[0] + '" rows="2"></textarea></label>').join('') +
-    '<h3>个人信息</h3>' +
-    INFO_FIELDS.map((f) => '<label>' + f[1] + '<input id="ci_' + f[0] + '"></label>').join('');
-  TEXT_FIELDS.forEach((f) => { $('cf_' + f[0]).value = CONTENT[f[0]] || ''; });
-  INFO_FIELDS.forEach((f) => { $('ci_' + f[0]).value = (CONTENT.info || {})[f[0]] || ''; }); $('musicIds').value = (CONTENT.musicIds || ['3442211596','2097486090']).join(String.fromCharCode(10));
+    '<h3 class="group">站点文案</h3><div class="fields">' +
+    TEXT_FIELDS.map((f) => fieldHtml('cf_' + f[0], f[1], f[2], f[3], f[3])).join('') +
+    '</div><h3 class="group">个人信息</h3><div class="fields">' +
+    INFO_FIELDS.map((f) => fieldHtml('ci_' + f[0], f[1], f[2], false, false)).join('') +
+    '</div>';
+  TEXT_FIELDS.forEach((f) => { $('cf_' + f[0]).value = CONTENT[f[0]] || ''; bindCount('cf_' + f[0]); });
+  INFO_FIELDS.forEach((f) => { $('ci_' + f[0]).value = (CONTENT.info || {})[f[0]] || ''; });
+  $('musicIds').value = (CONTENT.musicIds || ['3442211596', '2097486090']).join('\n');
   renderSocials();
 }
 
-// 渲染社交账号编辑行
+// 渲染社交账号编辑卡
 function renderSocials() {
   $('socials').innerHTML = CONTENT.socials.map((s, i) =>
-    '<div class="soc"><b>#' + (i + 1) + '</b> ' +
-    '<input data-i="' + i + '" data-k="platform" placeholder="平台" value="' + (s.platform || '') + '">' +
-    '<input data-i="' + i + '" data-k="name" placeholder="名称" value="' + (s.name || '') + '">' +
-    '<input data-i="' + i + '" data-k="account" placeholder="账号" value="' + (s.account || '') + '">' +
-    '<input data-i="' + i + '" data-k="link" placeholder="主页链接" value="' + (s.link || '') + '">' +
-    '<input data-i="' + i + '" data-k="qr" placeholder="二维码图片" value="' + (s.qr || '') + '">' +
-    '<input data-i="' + i + '" data-k="icon" placeholder="图标" value="' + (s.icon || '') + '">' +
-        '<input data-i="' + i + '" data-k="secUid" placeholder="抖音 sec_uid（自动抓粉丝，可留空）" value="' + (s.secUid || '') + '" style="min-width:260px">' +
-    '<button class="del" type="button" onclick="rmSoc(' + i + ')">删除</button></div>'
+    '<div class="soc">' +
+      '<div class="soc-head"><span class="num">' + (i + 1) + '</span>' +
+      '<span class="plat">' + escAttr(s.platform || '新平台') + '</span>' +
+      '<span class="acct">' + escAttr(s.account || '') + '</span>' +
+      '<button class="del" type="button" onclick="rmSoc(' + i + ')">删除</button></div>' +
+      '<div class="fields">' +
+      SOC_FIELDS.map((f) =>
+        '<label class="field' + (f[0] === 'link' || f[0] === 'secUid' ? ' full' : '') + '">' +
+        '<span class="lab">' + f[1] + '</span>' +
+        '<input data-i="' + i + '" data-k="' + f[0] + '" placeholder="' + f[2] + '" value="' + escAttr(s[f[0]]) + '">' +
+        '</label>').join('') +
+      '</div></div>'
   ).join('');
 }
 
@@ -416,22 +586,39 @@ $('addSoc').onclick = () => {
   renderSocials();
 };
 
-// 保存内容：结果用弹窗提示，避免提示在屏幕外看不到
+// 保存内容：按钮状态 + toast 反馈
 $('saveCon').onclick = async () => {
+  const btn = $('saveCon');
   collectSocials();
   TEXT_FIELDS.forEach((f) => { CONTENT[f[0]] = $('cf_' + f[0]).value; });
   CONTENT.info = CONTENT.info || {};
   INFO_FIELDS.forEach((f) => { CONTENT.info[f[0]] = $('ci_' + f[0]).value; });
-  CONTENT.musicIds = $('musicIds').value.split(String.fromCharCode(10)).map((s) => s.trim()).filter(Boolean); const response = await fetch('/api/content', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(CONTENT),
-  });
-  $('ce').textContent = response.ok
-    ? '保存成功 ✓ 刷新主页即可看到'
-    : (response.status === 401 ? '登录已过期，请重新登录' : '保存失败');
-  alert($('ce').textContent);
-  if (response.status === 401) load();
+  CONTENT.musicIds = $('musicIds').value.split('\n').map((s) => s.trim()).filter(Boolean);
+  btn.disabled = true;
+  btn.textContent = '保存中…';
+  try {
+    const response = await fetch('/api/content', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(CONTENT),
+    });
+    if (response.ok) {
+      $('ce').textContent = '保存成功 ✓ 刷新主页即可看到';
+      toast('保存成功 ✿ 刷新主页即可看到', true);
+    } else if (response.status === 401) {
+      $('ce').textContent = '登录已过期，请重新登录';
+      toast('登录已过期，请重新登录');
+      load();
+    } else {
+      $('ce').textContent = '保存失败';
+      toast('保存失败，再试一次');
+    }
+  } catch (e) {
+    $('ce').textContent = '保存失败：网络错误';
+    toast('保存失败：网络错误');
+  }
+  btn.disabled = false;
+  btn.textContent = '保存内容';
 };
 
 // ---- 登录 / 上传 / 登出 -------------------------------------------
@@ -453,6 +640,7 @@ $('uf').onsubmit = async (event) => {
   formData.append('file', $('file').files[0]);
   const response = await fetch('/api/images', { method: 'POST', body: formData });
   $('ue').textContent = response.ok ? '上传成功 ✓' : '上传失败：' + (await response.text());
+  if (response.ok) toast('上传成功 ✓', true);
   load();
 };
 
@@ -467,7 +655,19 @@ $('testup').onclick = async () => {
   load();
 };
 
-$('musicUp').onclick = async () => { const f = $('musicFile').files[0]; if (!f) { $('musicMsg').textContent = '请先选择 MP3 文件'; return; } const fd = new FormData(); fd.append('key', $('musicKey').value || f.name); fd.append('file', f); $('musicMsg').textContent = '上传中…'; const r = await fetch('/api/music', { method: 'POST', body: fd }); $('musicMsg').textContent = r.ok ? '上传成功 ✓ 把文件名加进上方歌单并保存' : '上传失败：' + (await r.text()); }; $('logout').onclick = async () => {
+$('musicUp').onclick = async () => {
+  const f = $('musicFile').files[0];
+  if (!f) { $('musicMsg').textContent = '请先选择 MP3 文件'; return; }
+  const fd = new FormData();
+  fd.append('key', $('musicKey').value || f.name);
+  fd.append('file', f);
+  $('musicMsg').textContent = '上传中…';
+  const r = await fetch('/api/music', { method: 'POST', body: fd });
+  $('musicMsg').textContent = r.ok ? '上传成功 ✓ 把文件名加进上方歌单并保存' : '上传失败：' + (await r.text());
+  if (r.ok) toast('MP3 上传成功 ✓', true);
+};
+
+$('logout').onclick = async () => {
   await fetch('/api/logout', { method: 'POST' });
   load();
 };
