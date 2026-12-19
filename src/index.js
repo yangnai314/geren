@@ -473,7 +473,7 @@ async function load() {
       '<div class="key">' + i.key + '</div>' +
       '<span class="badge' + (i.managed ? '' : ' static') + '">' + (i.managed ? 'R2 已取代' : '静态原图') + '</span>' +
       '<div class="row"><a href="/images/' + i.key + '" target="_blank">预览</a>' +
-      (i.managed ? '<button class="del" onclick="del(\'' + i.key + '\')">删除 R2 版</button>' : '') +
+      (i.managed ? '<button class="del" onclick="del(\\'' + i.key + '\\')">删除 R2 版</button>' : '') +
       '</div></div>'
   ).join('');
 }
@@ -545,7 +545,7 @@ async function loadContent() {
     '</div>';
   TEXT_FIELDS.forEach((f) => { $('cf_' + f[0]).value = CONTENT[f[0]] || ''; bindCount('cf_' + f[0]); });
   INFO_FIELDS.forEach((f) => { $('ci_' + f[0]).value = (CONTENT.info || {})[f[0]] || ''; });
-  $('musicIds').value = (CONTENT.musicIds || ['3442211596', '2097486090']).join('\n');
+  $('musicIds').value = (CONTENT.musicIds || ['3442211596', '2097486090']).join('\\n');
   renderSocials();
 }
 
@@ -593,7 +593,7 @@ $('saveCon').onclick = async () => {
   TEXT_FIELDS.forEach((f) => { CONTENT[f[0]] = $('cf_' + f[0]).value; });
   CONTENT.info = CONTENT.info || {};
   INFO_FIELDS.forEach((f) => { CONTENT.info[f[0]] = $('ci_' + f[0]).value; });
-  CONTENT.musicIds = $('musicIds').value.split('\n').map((s) => s.trim()).filter(Boolean);
+  CONTENT.musicIds = $('musicIds').value.split('\\n').map((s) => s.trim()).filter(Boolean);
   btn.disabled = true;
   btn.textContent = '保存中…';
   try {
