@@ -908,7 +908,7 @@ export default {
         if (object) cached = await object.json();
       } catch (error) {}
       // 只认维基源缓存；旧接口盒子缓存视为过期，触发重新抓取
-      if (!cached || cached.source !== 'wikipedia-proxy-v2' || !cached.events || cached.events.length < 6) {
+      if (!cached || cached.source !== 'wikipedia-proxy-v3' || !cached.events || cached.events.length < 6) {
         let events = [];
         try {
           const mm = String(month).padStart(2, '0');
@@ -937,7 +937,7 @@ export default {
           }
         } catch (error) {}
         if (events.length >= 6) {
-          cached = { month, day, source: 'wikipedia-proxy-v2', events: events.slice(0, 30) };
+          cached = { month, day, source: 'wikipedia-proxy-v3', events: events };
           try {
             await env.IMAGES.put(cacheKey, JSON.stringify(cached), {
               httpMetadata: { contentType: 'application/json' },
@@ -961,7 +961,7 @@ export default {
             }
             fallback.sort((a, b) => b.year - a.year);
             if (fallback.length >= 6) {
-              cached = { month, day, source: 'apihz', events: fallback.slice(0, 30) };
+              cached = { month, day, source: 'apihz', events: fallback.slice(0, 50) };
               await env.IMAGES.put(cacheKey, JSON.stringify(cached), {
                 httpMetadata: { contentType: 'application/json' },
               });
