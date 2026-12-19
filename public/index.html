@@ -150,11 +150,14 @@
     /* ============ 历史上的今天 ============ */
     .history-section { background: linear-gradient(180deg, rgba(255,255,255,0.4), rgba(253, 232, 238, 0.35)); }
     .history-card { max-width: 820px; margin: 0 auto; background: var(--card); border-radius: var(--radius); padding: 30px 34px; box-shadow: var(--shadow); border: 2px solid #fff; }
-    .history-list { list-style: none; }
+    .history-list { list-style: none; max-height: 520px; overflow-y: auto; padding-right: 8px; scrollbar-width: thin; scrollbar-color: rgba(229,138,157,0.55) transparent; }
+    .history-list::-webkit-scrollbar { width: 6px; }
+    .history-list::-webkit-scrollbar-thumb { background: rgba(229,138,157,0.55); border-radius: 999px; }
+    .history-list::-webkit-scrollbar-track { background: transparent; }
     .history-item { display: flex; gap: 14px; padding: 11px 0; border-bottom: 1px dashed rgba(126, 201, 176, 0.35); font-size: 0.96rem; color: var(--ink); line-height: 1.75; }
     .history-item:last-child { border-bottom: none; }
     .history-year { flex-shrink: 0; min-width: 74px; font-weight: 700; color: var(--pink); }
-    @media (max-width: 560px) { .history-card { padding: 22px 20px; } .history-year { min-width: 62px; } }
+    @media (max-width: 560px) { .history-card { padding: 22px 20px; } .history-year { min-width: 62px; } .history-list { max-height: 440px; } }
     /* ============ Footer ============ */
     .footer { background: var(--mint-deep); color: rgba(255,255,255,0.85); padding: 44px 0 24px; text-align: center; }
     .footer-logo { font-size: 1.4rem; font-weight: 800; color: #fff; margin-bottom: 6px; }
