@@ -56,49 +56,7 @@
     }
   }
 
-  /* ---------- 3. 追番 / 兴趣卡片墙 ---------- */
-  const DEFAULT_ACG = [
-    { type: '追番', title: 'BanG Dream! It\'s MyGO!!!!!', status: '已完结 / 反复回味', tag: '最爱' },
-    { type: '角色', title: '千早爱音', status: '粉毛可爱！', tag: '本命' },
-    { type: '游戏', title: '我的世界 Minecraft', status: '偶尔上线建房子', tag: 'PC / 手机' },
-    { type: '游戏', title: '金铲铲 / 云顶之弈', status: '休闲娱乐', tag: '常玩' }
-  ];
-
-  function renderAcgWall(items) {
-    const grid = document.getElementById('acgGrid');
-    if (!grid) return;
-    const list = (Array.isArray(items) && items.length) ? items : DEFAULT_ACG;
-    grid.innerHTML = list.map(item => `
-      <div class="acg-card">
-        <div class="acg-card-top">
-          <span class="acg-type">${escapeHtml(item.type || 'ACG')}</span>
-          ${item.tag ? `<span class="acg-tag">${escapeHtml(item.tag)}</span>` : ''}
-        </div>
-        <h3 class="acg-title">${escapeHtml(item.title || '')}</h3>
-        <p class="acg-status">${escapeHtml(item.status || '')}</p>
-      </div>
-    `).join('');
-  }
-
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, c => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[c]));
-  }
-
-  async function loadAcgFromApi() {
-    renderAcgWall(DEFAULT_ACG);
-    try {
-      const r = await fetch('/api/content');
-      if (!r.ok) return;
-      const data = await r.json();
-      if (data && Array.isArray(data.acgList) && data.acgList.length) {
-        renderAcgWall(data.acgList);
-      }
-    } catch (_) {}
-  }
-
-  /* ---------- 4. 全站一键点赞 + 粒子动效 ---------- */
+  /* ---------- 3. 全站一键点赞 + 粒子动效 ---------- */
   function spawnHearts(x, y) {
     const symbols = ['♥', '✿', '✦', '💗'];
     for (let i = 0; i < 8; i++) {
@@ -150,7 +108,6 @@
   function initAll() {
     initThemeToggle();
     updateCounters();
-    loadAcgFromApi();
     initLikeButton();
   }
 
