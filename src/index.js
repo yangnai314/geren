@@ -1013,6 +1013,43 @@ export default {
     }
 
     // 内容 JSON：GET 公开（主页读取），POST 需登录（后台保存到 R2）
+    
+    /* ---------- 全站一键点赞 API (/api/like) ---------- */
+    if (path === '/api/like') {
+      const LIKES_KEY = 'likes.json';
+      const clientIp = request.headers.get('cf-connecting-ip') || 'anon';
+      const ipHash = clientIp.slice(0, 64);
+
+      let data = { count: 0, ips: [] };
+      try {
+        const obj = await env.IMAGES.get(LIKES_KEY);
+        if (obj) data = await obj.json();
+      } catch (_) {}
+      if (!Array.isArray(data.ips)) data.ips = [];
+
+      if (request.method === 'GET') {
+        return new Response(JSON.stringify({
+          count: data.count || 0,
+          liked: data.ips.includes(ipHash)
+        }), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+      }
+
+      if (request.method === 'POST') {
+        if (!data.ips.includes(ipHash)) {
+          data.count = (data.count || 0) + 1;
+          data.ips.push(ipHash);
+          if (data.ips.length > 5000) data.ips = data.ips.slice(-5000);
+          await env.IMAGES.put(LIKES_KEY, JSON.stringify(data), {
+            httpMetadata: { contentType: 'application/json; charset=utf-8' }
+          });
+        }
+        return new Response(JSON.stringify({
+          count: data.count || 0,
+          liked: true
+        }), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+      }
+    }
+
     if (path === '/api/content') {
       if (request.method === 'GET') {
         return jsonResponse(await getContent(env));
