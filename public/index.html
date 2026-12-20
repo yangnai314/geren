@@ -84,12 +84,16 @@
     .hero-role { font-size: 1.25rem; color: var(--ink); margin-bottom: 20px; }
     .hero-role .hl { color: var(--pink); font-weight: 700; }
     .hero-desc { max-width: 460px; color: var(--ink-soft); font-size: 1.02rem; margin-bottom: 30px; }
-    .hero-buttons { display: flex; gap: 14px; flex-wrap: wrap; }
+    .hero-buttons{display: flex; gap: 14px; flex-wrap: wrap; }
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 28px; border-radius: 14px; font-size: 0.95rem; font-weight: 700; transition: all 0.25s; cursor: pointer; border: 2px solid transparent; }
     .btn-primary { background: var(--mint); color: #fff; box-shadow: 0 8px 22px rgba(126, 201, 176, 0.4); }
     .btn-primary:hover { background: var(--mint-deep); transform: translateY(-3px); box-shadow: 0 14px 30px rgba(126, 201, 176, 0.5); }
     .btn-pink { background: var(--pink); color: #fff; box-shadow: 0 8px 22px rgba(244, 169, 189, 0.4); }
     .btn-pink:hover { background: #e88fa7; transform: translateY(-3px); box-shadow: 0 14px 30px rgba(244, 169, 189, 0.5); }
+
+    .pink-cta-wrap{position:relative;z-index:2;margin:24px/**/auto/**/8px;padding:0/**/20px;transform:none;overflow:visible}
+    @media(max-width:640px){.pink-cta-wrap{margin-top:20px;padding-left:16px;padding-right:16px;}.pink-cta-wrap>.pink-cta{padding-top:16px;padding-bottom:16px;padding-left:20px;padding-right:20px;font-size:1.1rem;}}
+    .pink-cta{display:block;width:100%;max-width:520px;height:auto;margin:0/**/auto;padding:18px/**/24px;font-size:1.2rem;line-height:1.4;text-align:center;white-space:normal;overflow:visible;transform:none;border-radius:999px;box-shadow:0/**/12px/**/32px/**/rgba(231,128,158,.38);color:#fff;text-decoration:none;font-weight:600}
     .hero-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
     .chip { padding: 6px 14px; border-radius: 100px; font-size: 0.82rem; background: #fff; color: var(--ink-soft); border: 1px solid rgba(126, 201, 176, 0.3); }
     .hero-art { position: relative; display: flex; justify-content: center; align-items: center; }
@@ -359,10 +363,14 @@
           <div class="panel-subtitle">个人信息</div>
           <div class="info-rows">
             <div class="info-row"><span class="key">姓名：</span><span class="val">阳奈</span></div>
+    
+    
             <div class="info-row"><span class="key">性别：</span><span class="val">男生</span></div>
             <div class="info-row"><span class="key">年龄：</span><span class="val">18</span></div>
+    
             <div class="info-row"><span class="key">星座：</span><span class="val">双鱼座</span></div>
             <div class="info-row"><span class="key">出生日期：</span><span class="val">2008年3月14日</span></div>
+    
             <div class="info-row"><span class="key">所在地：</span><span class="val">上海</span></div>
             <div class="info-row"><span class="key">在线时间：</span><span class="val">几乎全天在线</span></div>
           </div>
@@ -375,10 +383,13 @@
         </div>
       </div>
     </div>
-  </section>
+ </section>
 
-  <!-- ============ Social ============ -->
-  <a class="btn btn-pink" href="https://yangnaijp.dpdns.org/" target="_blank" rel="noopener" style="display:flex;width:min(520px,calc(100% - 40px));margin:-36px auto 8px;padding:18px 32px;font-size:1.2rem;border-radius:999px;box-shadow:0 10px 28px rgba(231,128,158,.38);">💗 我喜欢的角色</a>
+  <!--
+      
+    
+        ============ Social ============ -->
+<div/class="pink-cta-wrap">  <a class="pink-cta btn-pink" href="https://yangnaijp.dpdns.org/" target="_blank" rel="noopener"">💗 我喜欢的角色</a></div>
   <section class="section social-section" id="social">
     <div class="container">
       <h2 class="section-title dot-title hand">社交媒体</h2>
