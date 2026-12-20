@@ -18,7 +18,6 @@
 // 网站自带图片清单（管理页列表的默认项）
 const STATIC_IMAGES = [
   'avatar.webp',
-  'avatar.jpg',
   'xiaohongshu-qr.png',
   'douyin-qr-yangnai.png',
   'douyin-qr-boqi.png',
@@ -406,9 +405,9 @@ async function loadVisits() {
   $('visList').innerHTML = list.map(function (v) {
     const time = new Date(v.time).toLocaleString('zh-CN', { hour12: false });
     const place = [v.country, v.region, v.city].filter(Boolean).join(' ');
-    return '<div class="entry"><b>' + v.ip + '</b> <span class="badge">' + place + '</span>' +
-      '<div>' + time + ' · 访问 ' + (v.count || 1) + ' 次 · ' + v.path + '</div>' +
-      '<div class="ua">' + v.ua + '</div></div>';
+    return '<div class="entry"><b>' + escAttr(v.ip) + '</b> <span class="badge">' + escAttr(place) + '</span>' +
+      '<div>' + escAttr(time) + ' · 访问 ' + (v.count || 1) + ' 次 · ' + escAttr(v.path) + '</div>' +
+      '<div class="ua">' + escAttr(v.ua) + '</div></div>';
   }).join('') || '<p class="msg">暂无记录</p>';
 }
 async function loadGuestbook() {
@@ -1090,7 +1089,7 @@ export default {
               object.httpMetadata?.contentType ||
               IMAGE_TYPES[key.split('.').pop().toLowerCase()] ||
               'application/octet-stream',
-            'cache-control': 'public, max-age=300',
+            'cache-control': 'public, max-age=2592000',
             'x-content-type-options': 'nosniff',
           },
         });
