@@ -38,7 +38,7 @@
     ];
     document.querySelectorAll('.info-row').forEach((row, index) => {
       if (!infoValues[index]) return;
-      const valueElement = row.querySelector('.info-value');
+      const valueElement = row.querySelector('.val');
       if (valueElement) valueElement.textContent = infoValues[index];
     });
 
@@ -57,9 +57,18 @@
     };
 
     const socials = content.socials || [];
-    const cards = [...document.querySelectorAll('.social-card')];      // 胶囊按钮：已有 .go 元素则加上按钮类；没有则补一个「扫码关注」     cards.forEach((card) => {       let button = card.querySelector('.social-action-btn, .go');       if (!button) {         button = document.createElement('span');         button.textContent = '扫码关注';         card.appendChild(button);       }       button.classList.add('social-action-btn');     });
-
-    cards.forEach((card) => { let b = card.querySelector('.social-action-btn, .go'); if (!b) { b = document.createElement('span'); b.textContent = '扫码关注'; card.appendChild(b); } b.classList.add('social-action-btn'); }); // 已有卡片：按平台名匹配，更新名称行；后台删掉的平台则隐藏
+    const cards = [...document.querySelectorAll('.social-card')];
+    // 胶囊按钮：已有 .go 元素则加上按钮类；没有则补一个「扫码关注」
+    cards.forEach((card) => {
+      let button = card.querySelector('.social-action-btn, .go');
+      if (!button) {
+        button = document.createElement('span');
+        button.textContent = '扫码关注';
+        card.appendChild(button);
+      }
+      button.classList.add('social-action-btn');
+    });
+    // 已有卡片：按平台名匹配，更新名称行；后台删掉的平台则隐藏
     cards.forEach((card) => {
       const heading = card.querySelector('h3');
       if (!heading) return;

@@ -84,16 +84,12 @@
     .hero-role { font-size: 1.25rem; color: var(--ink); margin-bottom: 20px; }
     .hero-role .hl { color: var(--pink); font-weight: 700; }
     .hero-desc { max-width: 460px; color: var(--ink-soft); font-size: 1.02rem; margin-bottom: 30px; }
-    .hero-buttons{display: flex; gap: 14px; flex-wrap: wrap; }
+    .hero-buttons { display: flex; gap: 14px; flex-wrap: wrap; }
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 28px; border-radius: 14px; font-size: 0.95rem; font-weight: 700; transition: all 0.25s; cursor: pointer; border: 2px solid transparent; }
     .btn-primary { background: var(--mint); color: #fff; box-shadow: 0 8px 22px rgba(126, 201, 176, 0.4); }
     .btn-primary:hover { background: var(--mint-deep); transform: translateY(-3px); box-shadow: 0 14px 30px rgba(126, 201, 176, 0.5); }
     .btn-pink { background: var(--pink); color: #fff; box-shadow: 0 8px 22px rgba(244, 169, 189, 0.4); }
     .btn-pink:hover { background: #e88fa7; transform: translateY(-3px); box-shadow: 0 14px 30px rgba(244, 169, 189, 0.5); }
-
-    .pink-cta-wrap{position:relative;z-index:2;margin:24px/**/auto/**/8px;padding:0/**/20px;transform:none;overflow:visible}
-    @media(max-width:640px){.pink-cta-wrap{margin-top:20px;padding-left:16px;padding-right:16px;}.pink-cta-wrap>.pink-cta{padding-top:16px;padding-bottom:16px;padding-left:20px;padding-right:20px;font-size:1.1rem;}}
-    .pink-cta{display:block;width:100%;max-width:520px;height:auto;margin:0/**/auto;padding:18px/**/24px;font-size:1.2rem;line-height:1.4;text-align:center;white-space:normal;overflow:visible;transform:none;border-radius:999px;box-shadow:0/**/12px/**/32px/**/rgba(231,128,158,.38);color:#fff;text-decoration:none;font-weight:600}
     .hero-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
     .chip { padding: 6px 14px; border-radius: 100px; font-size: 0.82rem; background: #fff; color: var(--ink-soft); border: 1px solid rgba(126, 201, 176, 0.3); }
     .hero-art { position: relative; display: flex; justify-content: center; align-items: center; }
@@ -311,7 +307,7 @@
       .hero h1 { font-size: 3.4rem; }
       .art-frame { max-width: 280px; }
     }
-  </style>
+  .pink-cta-wrap{position:relative;z-index:2;margin:24px auto 8px;padding:0 20px;overflow:visible}.pink-cta{display:block;width:100%;max-width:520px;margin:0 auto;padding:18px 24px;font-size:1.2rem;line-height:1.4;text-align:center;white-space:normal;border-radius:999px;box-shadow:0 12px 32px rgba(231,128,158,.38);color:#fff;text-decoration:none;font-weight:600}@media(max-width:640px){.pink-cta-wrap{margin-top:20px;padding:0 16px}.pink-cta{padding:16px 20px;font-size:1.1rem}}</style>
 <link rel="canonical" href="https://yangnai.ccwu.cc/">
 <link rel="icon" type="image/webp" href="/assets/avatar.webp">
 <meta name="theme-color" content="#dff5e6">
@@ -348,7 +344,7 @@
           <a href="#guestbook">留言板</a>
         <a href="#history">历史上的今天</a>
         <a href="https://yangnaijp.dpdns.org/" target="_blank" rel="noopener">我喜欢的角色 💗</a>
-      <div>
+      </div>
     </div>
   </nav>
 
@@ -363,14 +359,10 @@
           <div class="panel-subtitle">个人信息</div>
           <div class="info-rows">
             <div class="info-row"><span class="key">姓名：</span><span class="val">阳奈</span></div>
-    
-    
             <div class="info-row"><span class="key">性别：</span><span class="val">男生</span></div>
             <div class="info-row"><span class="key">年龄：</span><span class="val">18</span></div>
-    
             <div class="info-row"><span class="key">星座：</span><span class="val">双鱼座</span></div>
             <div class="info-row"><span class="key">出生日期：</span><span class="val">2008年3月14日</span></div>
-    
             <div class="info-row"><span class="key">所在地：</span><span class="val">上海</span></div>
             <div class="info-row"><span class="key">在线时间：</span><span class="val">几乎全天在线</span></div>
           </div>
@@ -383,13 +375,10 @@
         </div>
       </div>
     </div>
- </section>
+  </section>
 
-  <!--
-      
-    
-        ============ Social ============ -->
-<div/class="pink-cta-wrap">  <a class="pink-cta btn-pink" href="https://yangnaijp.dpdns.org/" target="_blank" rel="noopener"">💗 我喜欢的角色</a></div>
+  <div class="pink-cta-wrap"><a class="pink-cta btn-pink" href="https://yangnaijp.dpdns.org/" target="_blank" rel="noopener">💗 我喜欢的角色</a></div>
+  <!-- ============ Social ============ -->
   <section class="section social-section" id="social">
     <div class="container">
       <h2 class="section-title dot-title hand">社交媒体</h2>
@@ -415,7 +404,7 @@
           <div class="s-avatar" style="background:linear-gradient(135deg,#12b7f5,#60a5fa)"><img src="/images/icons/qq.svg" alt="QQ" loading="lazy" decoding="async"></div>
           <h3>QQ</h3><div class="account">3536255242</div><div class="go">扫码添加 / 进空间 ✿</div>
         </div>
-           <div class="social-card qr-trigger reveal" id="wechatCard" role="button" tabindex="0" aria-label="点击显示微信二维码">
+        <div class="social-card qr-trigger reveal" id="wechatCard" role="button" tabindex="0" aria-label="点击显示微信二维码">
           <div class="s-avatar" style="background:linear-gradient(135deg,#07c160,#34d399)"><img src="/images/icons/wechat.svg" alt="微信" loading="lazy" decoding="async"></div>
           <h3>微信</h3><div class="account">anhemao-0427</div><div class="go">点击显示二维码 ✿</div>
         </div>
@@ -427,11 +416,9 @@
           <div class="s-avatar" style="background:linear-gradient(135deg,#1a1a1a,#4a4a4a)"><img src="/images/icons/threads.svg" alt="Threads" loading="lazy" decoding="async"></div>
           <h3>Threads</h3><div class="account">@yangnai314</div><div class="go">扫码关注 ✿</div>
         </div>
-        <a class="social-card reveal" href="https://yangnaijp.dpdns.org/" target="_blank" rel="noopener">
-          <div class="s-avatar" style="background:#f4a9bd">🎸</div>
-          <h3>我喜欢的角色 / 千早爱音・安和昴</h3>
-          <div class="account">yangnaijp.dpdns.org</div>
-          <div class="go">去看看 ✿</div>
+        <a class="social-card reveal" href="https://yangnaijp.dpdns.org/" target="_blank" rel="noopener" style="text-decoration:none" aria-label="打开我喜欢的角色页面">
+          <div class="s-avatar" style="background:linear-gradient(135deg,#FF8899,#ffb3c8)"><span style="font-size:1.6rem;line-height:1">🎸</span></div>
+          <h3>我喜欢的角色 / 千早爱音・安和昴</h3><div class="account">yangnaijp.dpdns.org</div><div class="go">打开看看 ✿</div>
         </a>
       </div>
     </div>
@@ -444,7 +431,7 @@
       <div class="qr-icon" id="qrIcon">💬</div>
       <div class="qr-title" id="qrTitle">微信 · 阳奈</div>
       <div class="qr-sub" id="qrSub">扫一扫，添加好友</div>
-      <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="二维码" class="qr-img" id="qrImg">
+      <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="二维码" class="qr-img" id="qrImg" loading="lazy" decoding="async">
       <div class="qr-tip" id="qrTip">微信号：<strong>anhemao-0427</strong></div>
       <a href="https://user.qzone.qq.com/3536255242" target="_blank" rel="noopener" class="qr-extra" id="qrExtra" style="display:none">进入我的 QQ 空间 ↗</a>
     </div>
@@ -613,7 +600,7 @@
 
     // Bilibili QR
     const biliCard = document.getElementById('biliCard');
-    function showBiliQR() { setTimeout(()=>{qrExtra.href='https://space.bilibili.com/255620838';qrExtra.textContent='打开哔哩哔哩主页 ↗';qrExtra.style.display='inline-block';},0);
+    function showBiliQR() {
       qrIcon.textContent = '📺';
       qrIcon.style.background = 'linear-gradient(135deg,#fb7299,#ffb3c8)';
       qrIcon.style.boxShadow = '0 8px 20px rgba(251,114,153,0.3)';
@@ -621,7 +608,9 @@
       qrSub.textContent = '扫一扫，关注我';
       qrImg.src = '/images/bili-qr.png';
       qrTip.innerHTML = 'UID：<strong>255620838</strong>';
-      qrExtra.style.display = 'none';
+      qrExtra.href = 'https://space.bilibili.com/255620838';
+      qrExtra.textContent = '打开哔哩哔哩主页 ↗';
+      qrExtra.style.display = 'inline-block';
       openQR();
     }
     biliCard.addEventListener('click', showBiliQR);
