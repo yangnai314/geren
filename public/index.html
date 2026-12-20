@@ -366,6 +366,7 @@
             <div class="info-row"><span class="key">所在地：</span><span class="val">上海</span></div>
             <div class="info-row"><span class="key">在线时间：</span><span class="val">几乎全天在线</span></div>
           </div>
+          <div class="site-stats-bar" id="siteStatsBar">正在计算生日倒计时与运行天数...</div>
         </div>
         <div class="about-panel reveal">
           <div class="panel-subtitle">自我介绍</div>
@@ -378,6 +379,17 @@
   </section>
 
   <div class="pink-cta-wrap"><a class="pink-cta btn-pink" href="https://yangnaijp.dpdns.org/" target="_blank" rel="noopener">💗 我喜欢的角色</a></div>
+    <!-- ============ ACG Wall ============ -->
+  <section class="acg-section" id="acg">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag">ACG &amp; GAMES</span>
+        <h2 class="section-title">最近在看 / 在玩</h2>
+      </div>
+      <div class="acg-grid" id="acgGrid"></div>
+    </div>
+  </section>
+
   <!-- ============ Social ============ -->
   <section class="section social-section" id="social">
     <div class="container">
@@ -733,5 +745,10 @@ document.querySelectorAll('h3').forEach(function(t){var u=links[t.textContent.tr
 })();
 </script>
 <script src="/content.js" defer></script><script src="/history.js" defer></script><script src="/weather.js" defer></script><script src="/guestbook.js" defer></script>
-<script src="/anon.js" defer></script><script src="/player.js" defer></script></body>
+<script src="/anon.js" defer></script><script src="/player.js" defer></script>  <button type="button" id="floatingLikeBtn" class="floating-like-btn" title="给阳奈点个赞" aria-label="给阳奈点个赞">
+    <span>♥</span>
+    <span id="likeCount">0</span>
+  </button>
+  <script src="/features.js?v=1" defer></script>
+</body>
 </html>

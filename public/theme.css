@@ -91,3 +91,200 @@ footer a { color: #fff; }
   .social-card .go { transition: none; }
   .social-card:hover { transform: none; }
 }
+
+/* ============================================================
+   新功能样式：深色模式、追番卡片墙、点赞按钮与粒子、生日/运行天数
+   ============================================================ */
+
+/* 导航栏深色切换按钮 */
+.theme-toggle-btn {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(229, 138, 157, 0.55);
+  border-radius: 999px;
+  width: 34px;
+  height: 34px;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform .25s ease, background .25s ease;
+  vertical-align: middle;
+}
+.theme-toggle-btn:hover {
+  transform: scale(1.1) rotate(12deg);
+}
+
+/* 生日倒计时 + 运行天数条 */
+.site-stats-bar {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(229, 138, 157, 0.12);
+  border: 1px dashed rgba(229, 138, 157, 0.55);
+  font-size: 0.9rem;
+  color: #5a4b4f;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.site-stats-bar strong { color: #d65a77; }
+.site-stats-bar .stat-sep { opacity: 0.5; }
+
+/* 追番 / 兴趣卡片墙 */
+.acg-section {
+  padding: 56px 0;
+}
+.acg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 18px;
+  margin-top: 24px;
+}
+.acg-card {
+  background: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(229, 138, 157, 0.45);
+  border-radius: 18px;
+  padding: 18px 18px 16px;
+  box-shadow: 0 8px 24px rgba(229, 138, 157, .12);
+  transition: transform .28s ease, box-shadow .28s ease;
+}
+.acg-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 14px 32px rgba(229, 138, 157, .22);
+}
+.acg-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.acg-type {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #fff;
+  background: #E58A9D;
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+.acg-tag {
+  font-size: 0.75rem;
+  color: #5EA897;
+  background: rgba(126, 196, 177, 0.18);
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.acg-title {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+  color: #3B3335;
+}
+.acg-status {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #8C7E82;
+}
+
+/* 右下角悬浮点赞按钮 */
+.floating-like-btn {
+  position: fixed;
+  right: 22px;
+  bottom: 92px;
+  z-index: 990;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid #E58A9D;
+  background: rgba(255, 255, 255, 0.9);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #d65a77;
+  font-weight: 700;
+  font-size: 0.95rem;
+  box-shadow: 0 8px 24px rgba(229, 138, 157, 0.28);
+  cursor: pointer;
+  transition: transform .2s ease, background .2s ease;
+}
+.floating-like-btn:hover { transform: scale(1.06); }
+.floating-like-btn.liked {
+  background: #E58A9D;
+  color: #fff;
+}
+.floating-like-btn.pop {
+  transform: scale(1.2);
+}
+
+/* 点赞粒子 */
+.like-particle {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  font-size: 1rem;
+  color: #E58A9D;
+  animation: likeBurst 0.8s ease-out forwards;
+}
+@keyframes likeBurst {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.8); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25); }
+}
+
+/* 深色模式覆盖 */
+html[data-theme="dark"] body {
+  color: #F2EBEF;
+  background-color: #1B1821;
+  background-image:
+    radial-gradient(600px 400px at 15% 0%, rgba(168, 92, 120, 0.28) 0%, transparent 70%),
+    radial-gradient(700px 500px at 85% 10%, rgba(64, 128, 114, 0.25) 0%, transparent 70%),
+    radial-gradient(800px 600px at 50% 100%, rgba(120, 74, 110, 0.25) 0%, transparent 70%);
+}
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] .hero-title,
+html[data-theme="dark"] .section-title,
+html[data-theme="dark"] .social-card h3,
+html[data-theme="dark"] .info-value,
+html[data-theme="dark"] .info-row .val,
+html[data-theme="dark"] .acg-title {
+  color: #F5EDF1;
+}
+html[data-theme="dark"] .hero-role,
+html[data-theme="dark"] .hero-desc,
+html[data-theme="dark"] .intro-text,
+html[data-theme="dark"] .info-label,
+html[data-theme="dark"] .info-row .key,
+html[data-theme="dark"] .social-card .account,
+html[data-theme="dark"] .ae-meta,
+html[data-theme="dark"] .acg-status,
+html[data-theme="dark"] #qrTip {
+  color: #BDB0B8;
+}
+html[data-theme="dark"] .social-card,
+html[data-theme="dark"] .acg-card {
+  background: rgba(38, 33, 46, 0.82) !important;
+  border-color: rgba(229, 138, 157, 0.45);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+}
+html[data-theme="dark"] .theme-toggle-btn {
+  background: rgba(45, 38, 56, 0.85);
+  border-color: rgba(229, 138, 157, 0.55);
+}
+html[data-theme="dark"] .site-stats-bar {
+  background: rgba(229, 138, 157, 0.14);
+  color: #EADEE4;
+}
+html[data-theme="dark"] .floating-like-btn {
+  background: rgba(38, 33, 46, 0.9);
+  color: #F7A7B8;
+}
+html[data-theme="dark"] .floating-like-btn.liked {
+  background: #E58A9D;
+  color: #fff;
+}
