@@ -33,25 +33,30 @@
   }
 
   /* ---------- 2. 生日倒计时 + 网站运行天数 ---------- */
-  const SITE_START = new Date('2025-01-01T00:00:00+08:00');
+  // 实际建站日期：2026-12-18
+  const SITE_START = new Date('2026-12-18T00:00:00+08:00');
   function updateCounters() {
     const now = new Date();
-    // 运行天数
+    // 运行天数（自建站日起算的实际天数）
     const uptimeDays = Math.max(1, Math.floor((now - SITE_START) / 86400000));
-    // 距离下一个 3 月 14 日
+    // 距离下一个 3 月 14 日（本地时间零点）
     const year = now.getFullYear();
     let nextBday = new Date(year, 2, 14);
     const isBdayToday = now.getMonth() === 2 && now.getDate() === 14;
-    if (!isBdayToday && now > nextBday) {
+    if (!isBdayToday && now >= nextBday) {
       nextBday = new Date(year + 1, 2, 14);
     }
-    const diffDays = isBdayToday ? 0 : Math.ceil((nextBday - now) / 86400000);
+    const diffMs = Math.max(0, nextBday - now);
+    const diffDays = Math.floor(diffMs / 86400000);
+    const diffHours = Math.floor((diffMs % 86400000) / 3600000);
+    const diffMinutes = Math.floor((diffMs % 3600000) / 60000);
+    const diffSeconds = Math.floor((diffMs % 60000) / 1000);
 
     const el = document.getElementById('siteStatsBar');
     if (el) {
       const bdayText = isBdayToday
         ? '🎉 <strong>今天是阳奈的生日！生日快乐！</strong>'
-        : `🎂 距离阳奈生日（3月14日）还有 <strong>${diffDays}</strong> 天`;
+        : `🎂 距离阳奈生日（3月14日）还有 <strong>${diffDays}</strong> 天 <strong>${diffHours}</strong> 小时 <strong>${diffMinutes}</strong> 分钟 <strong>${diffSeconds}</strong> 秒`;
       el.innerHTML = `<span>${bdayText}</span><span class="stat-sep">·</span><span>⏳ 小站已稳定运行 <strong>${uptimeDays}</strong> 天</span>`;
     }
   }
@@ -105,9 +110,26 @@
     });
   }
 
+  /* ---------- 4. 右下角悬浮栈错开（播放器 → 点赞 → 回顶部） ---------- */
+  function initFloatingStack() {
+    const player = document.getElementById('music-player');
+    if (!player) return;
+    const sync = () => {
+      const playerBottom = parseFloat(getComputedStyle(player).bottom) || 18;
+      // 点赞按钮贴在播放器上方 12px；回顶部位置由 theme.css 在其上再叠 54px
+      const likeBottom = playerBottom + player.offsetHeight + 12;
+      document.documentElement.style.setProperty('--like-bottom', likeBottom + 'px');
+    };
+    sync();
+    if (window.ResizeObserver) new ResizeObserver(sync).observe(player);
+    window.addEventListener('resize', sync);
+  }
+
   function initAll() {
     initThemeToggle();
     updateCounters();
+    setInterval(updateCounters, 1000);
+    initFloatingStack();
     initLikeButton();
   }
 

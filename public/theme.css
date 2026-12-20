@@ -217,11 +217,13 @@ a.acg-card-cover {
   min-height: 2.5em;
 }
 
-/* 右下角悬浮点赞按钮 */
+/* 右下角悬浮栈（自下而上：播放器 → 点赞 → 回顶部，互不重叠）
+   --like-bottom 由 features.js 按播放器实际高度实时写入，
+   播放器展开/收起时点赞与回顶部自动上移/回落错开。 */
 .floating-like-btn {
   position: fixed;
-  right: 22px;
-  bottom: 92px;
+  right: 18px;
+  bottom: var(--like-bottom, 76px);
   z-index: 990;
   display: inline-flex;
   align-items: center;
@@ -237,7 +239,17 @@ a.acg-card-cover {
   font-size: 0.95rem;
   box-shadow: 0 8px 24px rgba(229, 138, 157, 0.28);
   cursor: pointer;
-  transition: transform .2s ease, background .2s ease;
+  transition: transform .2s ease, background .2s ease, bottom .25s ease;
+}
+/* 回顶部叠在点赞按钮上方（点赞高约 42px + 12px 间距） */
+.back-top {
+  right: 18px;
+  bottom: calc(var(--like-bottom, 76px) + 54px);
+  transition: opacity .3s ease, transform .3s ease, bottom .25s ease;
+}
+@media (max-width: 640px) {
+  .floating-like-btn { right: 12px; }
+  .back-top { right: 12px; }
 }
 .floating-like-btn:hover { transform: scale(1.06); }
 .floating-like-btn.liked {
