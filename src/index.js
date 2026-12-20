@@ -1014,6 +1014,58 @@ export default {
 
     // 内容 JSON：GET 公开（主页读取），POST 需登录（后台保存到 R2）
     
+    /* ---------- Bangumi 在看/在玩 (/api/bangumi-now) ---------- */
+    if (path === '/api/bangumi-now' && request.method === 'GET') {
+      const cacheKey = 'bangumi-now-cache.json';
+      let cached = null;
+      try {
+        const object = await env.IMAGES.get(cacheKey);
+        if (object) cached = await object.json();
+      } catch (e) {}
+      const fresh = cached && Date.now() - (cached.updatedAt || 0) < 6 * 3600 * 1000;
+      if (!fresh) {
+        try {
+          const fetchList = async (subjectType, kind) => {
+            const r = await fetch(
+              'https://api.bgm.tv/v0/users/1145443/collections?subject_type=' +
+                subjectType + '&type=3&limit=50',
+              { headers: { 'User-Agent': 'yangnai.ccwu.cc/1.0' } },
+            );
+            if (!r.ok) throw new Error('bgm ' + r.status);
+            const d = await r.json();
+            return (d.data || []).map((it) => {
+              const s = it.subject || {};
+              const img = (s.images && (s.images.common || s.images.medium)) || '';
+              return {
+                kind,
+                title: s.name_cn || s.name || '',
+                cover: img
+                  ? 'https://proxy.yangnaijp.dpdns.org/p/' + img.replace(/^https?:\/\//, '')
+                  : '',
+                coverFallback: img,
+                url: 'https://bgm.tv/subject/' + s.id,
+                score: (s.score) || null,
+                date: s.date || '',
+                updatedAt: it.updated_at || '',
+              };
+            });
+          };
+          const [watching, playing] = await Promise.all([
+            fetchList(2, '在看'),
+            fetchList(4, '在玩'),
+          ]);
+          const items = [...watching, ...playing]
+            .sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))
+            .slice(0, 12);
+          cached = { items, updatedAt: Date.now() };
+          await env.IMAGES.put(cacheKey, JSON.stringify(cached), {
+            httpMetadata: { contentType: 'application/json' },
+          });
+        } catch (e) { /* 失败回退旧缓存 */ }
+      }
+      return jsonResponse(cached || { items: [], updatedAt: 0 });
+    }
+
     /* ---------- 全站一键点赞 API (/api/like) ---------- */
     if (path === '/api/like') {
       const LIKES_KEY = 'likes.json';
